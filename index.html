@@ -183,9 +183,6 @@ textarea{min-height:84px;resize:vertical}
 .autres{margin-top:18px;padding-top:16px;border-top:1px dashed #cfc8b8;text-align:center;font-size:.92rem;color:var(--doux)}
 .autres .liens{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 .merci{text-align:center;padding:12px 0}
-.verrou{display:flex;gap:8px;align-items:center;margin-top:10px!important;font-size:.9rem!important;color:var(--doux)}
-.verrou svg{width:16px;height:16px;flex:none;stroke:var(--sauge-f);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.verrou a{color:var(--sauge-f);font-weight:700}
 .merci-lieux{margin:18px auto 14px;max-width:460px;text-align:left;background:var(--papier);border:1px solid var(--creme-2);border-radius:14px;padding:14px 16px}
 .merci-lieux p{margin:0 0 8px;color:var(--doux);font-size:.95rem}
 .merci-lieux a{color:var(--sauge-f);font-weight:700}
@@ -300,9 +297,8 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
         <div>
           <p class="h">14 h 30</p>
           <h3>Cérémonie religieuse</h3>
-          <p id="txtEglise">Dans une église près de Lisieux. Pense à arriver un peu en avance pour t'installer.</p>
+          <p id="txtEglise">Dans une église près de Lisieux.</p>
           <div class="liens iti" id="itiEglise" hidden></div>
-          <p class="verrou" data-verrou><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><a href="#repondre">Réponds présent</a> pour voir l'adresse et l'itinéraire.</span></p>
         </div>
       </li>
       <li>
@@ -312,7 +308,6 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
           <h3>Vin d'honneur</h3>
           <p id="txtDomaine">Dans un domaine tout près de l'église, à une dizaine de minutes de Lisieux.</p>
           <div class="liens iti" id="itiDomaine" hidden></div>
-          <p class="verrou" data-verrou><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><a href="#repondre">Réponds présent</a> pour voir l'adresse et l'itinéraire.</span></p>
         </div>
       </li>
       <li>
@@ -336,7 +331,7 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
       <article class="carte">
         <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
         <h3>Accès</h3>
-        <p id="txtAcces">La fête a lieu dans un domaine à une dizaine de minutes de Lisieux. L'adresse exacte et les itinéraires s'affichent ici dès que tu as répondu présent.</p>
+        <p id="txtAcces">La fête a lieu dans un domaine à une dizaine de minutes de Lisieux.</p>
         <div class="liens iti" id="itiAcces" hidden></div>
       </article>
       <article class="carte">
@@ -357,7 +352,7 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
       <article class="carte">
         <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v10H4zM2 7h20v4H2zM12 7v14M12 7S10 3 7.5 3 5 5 7 7M12 7s2-4 4.5-4S19 5 17 7"/></svg></div>
         <h3>Cadeaux</h3>
-        <p>Ta présence est le plus beau des cadeaux. Si tu souhaites nous faire plaisir, une cagnotte est en ligne.</p>
+        <p>Pas de liste de mariage, et pas de cadeau à apporter. Si tu souhaites nous faire plaisir, une cagnotte est en ligne.</p>
         <p><a id="cagnotte" class="btn ghost petit" target="_blank" rel="noopener" href="#">Voir la cagnotte</a><span id="cagnotteBientot" hidden>Le lien arrive très bientôt.</span></p>
       </article>
       <article class="carte">
@@ -373,20 +368,20 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
   <div class="wrap">
     <span class="eyebrow">Pour prolonger la fête</span>
     <h2>Dormir sur place</h2>
-    <p class="lead">Tu peux rester dormir au domaine. Les couchages sont attribués dans l'ordre des réponses : premier arrivé, premier servi. Indique ton choix dans le formulaire de réponse.</p>
+    <p class="lead">Tu peux rester dormir au domaine : les chambres sont juste à côté de la salle de la fête. Les couchages sont attribués dans l'ordre des réponses : premier arrivé, premier servi. Indique ton choix dans le formulaire de réponse.</p>
     <p class="places" id="places" aria-live="polite" hidden><span id="placesTxt"></span></p>
     <div class="chambres" id="plan" hidden></div>
     <p class="note" id="aPlacer" hidden></p>
     <p class="legende" id="planLegende" hidden><span><i class="pris"></i>lit pris</span><span><i></i>lit libre</span><span>Chaque chambre : 3 lits superposés (haut et bas)</span></p>
     <div class="dormir">
-      <div class="opt"><div class="em" aria-hidden="true">🛏️</div><h3>Chambres</h3><p>5 chambres de 6 couchages en lits superposés, chacune avec douche et WC. Tu choisis ta chambre, et donc tes voisins, en répondant.</p></div>
+      <div class="opt"><div class="em" aria-hidden="true">🛏️</div><h3>Chambres</h3><p>5 chambres de 6 couchages en lits superposés, chacune avec douche et WC, collées à la salle de la fête. Tu choisis ta chambre, et donc tes voisins, en répondant.</p></div>
       <div class="opt"><div class="em" aria-hidden="true">⛺</div><h3>Tente</h3><p>Viens avec ta tente et plante-la sur place.</p></div>
       <div class="opt"><div class="em" aria-hidden="true">🚐</div><h3>Camping-car</h3><p>Viens avec ta caravane ou ton camping-car.</p></div>
     </div>
     <div class="encadre">
       <strong>À savoir</strong>
       <ul>
-        <li>Une participation sera demandée, son montant sera précisé plus tard.</li>
+        <li>Pas de participation fixe : si tu dors sur place et que tu veux participer aux frais, tu peux le faire via <a class="lien-cagnotte" target="_blank" rel="noopener" href="#infos">la cagnotte</a>, du montant que tu veux.</li>
         <li>Les chambres sont en <strong>lits superposés</strong> : pense-y pour les tout-petits et pour ceux qui préfèrent ne pas grimper.</li>
         <li>Les lits ont des draps-housses : apporte ton duvet ou ta couette et ta serviette de toilette.</li>
         <li>Le gîte du domaine (18 lits) n'est pas encore confirmé : on te tient au courant.</li>
@@ -561,10 +556,13 @@ var CONFIG = {
   $("waPied").href = wa;
 
   /* Cagnotte */
-  if (/^https:\/\//.test(CONFIG.CAGNOTTE_URL)) { $("cagnotte").href = CONFIG.CAGNOTTE_URL; }
+  if (/^https:\/\//.test(CONFIG.CAGNOTTE_URL)) {
+    $("cagnotte").href = CONFIG.CAGNOTTE_URL;
+    document.querySelectorAll(".lien-cagnotte").forEach(function (a) { a.href = CONFIG.CAGNOTTE_URL; });
+  }
   else { $("cagnotte").hidden = true; $("cagnotteBientot").hidden = false; }
 
-  /* ---------- Adresses : réservées aux invités qui ont répondu présent ---------- */
+  /* ---------- Adresses (fournies par le relais) ---------- */
   var CLE_ACCES = "mariage-acces";
   var acces = { jeton: "", lieux: null };
   var textesPublics = {};
@@ -592,19 +590,17 @@ var CONFIG = {
     var e = lieu("ceremonie"), d = lieu("reception");
     if (!e || !d) return;
     $("heroLieu").textContent = e.commune + " & " + d.commune + " · Pays d'Auge";
-    $("txtEglise").textContent = e.titre + ", " + e.adresse + ". Pense à arriver un peu en avance pour t'installer.";
+    $("txtEglise").textContent = e.titre + ", " + e.adresse + ".";
     $("txtDomaine").textContent = "Au " + d.titre + ", " + d.adresse + ", tout près de l'église.";
     $("txtAcces").textContent = "La réception a lieu au " + d.titre + ", " + d.adresse + ", à une dizaine de minutes de Lisieux.";
     itineraire($("itiEglise"), e, "Itinéraire vers l'église :");
     itineraire($("itiDomaine"), d, "Itinéraire vers le domaine :");
     itineraire($("itiAcces"), d, "Itinéraire :");
-    document.querySelectorAll("[data-verrou]").forEach(function (el) { el.hidden = true; });
   }
   function verrouiller() {
     acces = { jeton: "", lieux: null }; garderJeton("");
     Object.keys(textesPublics).forEach(function (id) { $(id).textContent = textesPublics[id]; });
     ["itiEglise", "itiDomaine", "itiAcces"].forEach(function (id) { $(id).hidden = true; $(id).textContent = ""; });
-    document.querySelectorAll("[data-verrou]").forEach(function (el) { el.hidden = false; });
   }
   function lienPerso(jeton) { return location.origin + location.pathname + "?a=" + encodeURIComponent(jeton); }
   (function chargerAcces() {
@@ -637,10 +633,10 @@ var CONFIG = {
   function icsTxt(t) { return String(t).replace(/\\/g, "\\\\").replace(/[,;]/g, function (m) { return "\\" + m; }); }
   $("agenda").addEventListener("click", function () {
     var e = acces.lieux && lieu("ceremonie"), d = acces.lieux && lieu("reception");
-    var ou = e && d ? e.titre + " (" + e.adresse + ") puis " + d.titre + " (" + d.adresse + ")" : "Près de Lisieux (adresse sur le site dès que tu as répondu présent)";
+    var ou = e && d ? e.titre + " (" + e.adresse + ") puis " + d.titre + " (" + d.adresse + ")" : "Près de Lisieux";
     var quoi = e && d
       ? "Cérémonie à 14 h 30 : " + e.titre + ", " + e.adresse + ". Puis vin d'honneur, dîner et soirée : " + d.titre + ", " + d.adresse + "."
-      : "Cérémonie à 14 h 30 près de Lisieux, puis vin d'honneur, dîner et soirée. L'adresse s'affiche sur le site dès que tu as répondu présent : " + location.origin + "/";
+      : "Cérémonie à 14 h 30 près de Lisieux, puis vin d'honneur, dîner et soirée. Toutes les infos : " + location.origin + "/";
     var ics = [
       "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Audrey et Thomas//Mariage//FR", "CALSCALE:GREGORIAN",
       "BEGIN:VEVENT", "UID:mariage-audrey-thomas-20270605@mariage", "DTSTAMP:20261205T000000Z",
