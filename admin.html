@@ -28,7 +28,7 @@ button.ghost{background:transparent;color:var(--sauge-f)}
 .barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
 .barre input{flex:0 1 260px;min-width:160px}
 .table{overflow-x:auto;background:var(--papier);border:1px solid var(--bord);border-radius:14px}
-table{border-collapse:collapse;width:100%;min-width:860px}
+table{border-collapse:collapse;width:100%;min-width:940px}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--bord);vertical-align:top}
 th{background:var(--sauge-c);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;position:sticky;top:0}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
@@ -36,6 +36,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
 .pill.oui{background:#e4ecd9;color:#33422a}.pill.non{background:#f3e3df;color:#7a2e22}
 .vide{padding:24px;text-align:center;color:var(--doux)}
+tr.ancienne td{color:#9a9585;background:#f3efe6}
+.pill.anc{background:#ece7dc;color:#6b6556}
+.coche{display:inline-flex;align-items:center;gap:6px;color:var(--doux);font-size:.9rem;cursor:pointer}
+.coche input{flex:none;min-width:0;width:18px;height:18px}
+button.suppr{min-height:32px;padding:0 12px;font-size:.8rem;background:transparent;color:#7a2e22;border-color:#d9b8b0}
+button.suppr:hover{background:#f3e3df}
 </style>
 </head>
 <body>
@@ -51,7 +57,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 
   <div id="vue" hidden>
     <div class="stats">
-      <div class="stat"><b id="sRep">0</b><span>réponses</span></div>
+      <div class="stat"><b id="sRep">0</b><span>réponses (familles)</span></div>
       <div class="stat"><b id="sPres">0</b><span>personnes présentes</span></div>
       <div class="stat"><b id="sAdu">0</b><span>adultes et ados</span></div>
       <div class="stat"><b id="sEnf">0</b><span>enfants de moins de 12 ans</span></div>
@@ -62,14 +68,15 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
       <input id="filtre" type="search" placeholder="Chercher un nom…" aria-label="Chercher un nom">
       <button type="button" class="ghost" id="rafraichir">Actualiser</button>
       <button type="button" id="csv">Télécharger le tableau (CSV)</button>
+      <label class="coche" id="cocheAnc" hidden><input type="checkbox" id="voirAnc"> <span id="libAnc">Voir les anciennes réponses</span></label>
     </div>
     <div class="table">
       <table>
-        <thead><tr><th>Reçu le</th><th>Nom</th><th>Présent</th><th>Pers.</th><th>Enf.</th><th>Dormir</th><th>Chambre</th><th>Régime</th><th>E-mail</th><th>Message</th></tr></thead>
+        <thead><tr><th>Reçu le</th><th>Nom</th><th>Présent</th><th>Pers.</th><th>Enf.</th><th>Dormir</th><th>Chambre</th><th>Régime</th><th>E-mail</th><th>Message</th><th></th></tr></thead>
         <tbody id="lignes"></tbody>
       </table>
     </div>
-    <p style="color:var(--doux);font-size:.85rem;margin-top:10px">Si une famille a répondu deux fois, c'est la réponse la plus récente qui compte : les doublons restent visibles ici, à toi de les repérer (ils sont triés par date).</p>
+    <p style="color:var(--doux);font-size:.85rem;margin-top:10px">Quand une famille répond plusieurs fois sous le même nom, seule sa dernière réponse compte dans les totaux, le tableau, le CSV et le plan des chambres : les anciennes sont masquées (case « Voir les anciennes réponses »). Pour une réponse de test, ou un doublon sous un autre nom (« Winkel » et « Famille Winkel »), utilise « Supprimer ».</p>
   </div>
 </div>
 
@@ -102,28 +109,34 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
 
   function afficher() {
     var q = $("filtre").value.trim().toLowerCase();
-    var oui = donnees.filter(function (r) { return r.present === "oui"; });
+    var actuelles = donnees.filter(function (r) { return !r.remplacee; });
+    var nbAnc = donnees.length - actuelles.length;
+    $("cocheAnc").hidden = !nbAnc;
+    $("libAnc").textContent = "Voir les anciennes réponses (" + nbAnc + ")";
+    var oui = actuelles.filter(function (r) { return r.present === "oui"; });
     var pers = oui.reduce(function (s, r) { return s + (r.personnes || 0); }, 0);
     var enf = oui.reduce(function (s, r) { return s + (r.enfants || 0); }, 0);
     var dod = { gite: 0, tente: 0, "camping-car": 0 };
     oui.forEach(function (r) { if (dod[r.hebergement] !== undefined) dod[r.hebergement] += r.personnes || 0; });
-    $("sRep").textContent = donnees.length;
+    $("sRep").textContent = actuelles.length;
     $("sPres").textContent = pers;
     $("sAdu").textContent = pers - enf;
     $("sEnf").textContent = enf;
-    $("sAbs").textContent = donnees.length - oui.length;
+    $("sAbs").textContent = actuelles.length - oui.length;
     $("sDod").textContent = dod.gite + " / " + dod.tente + " / " + dod["camping-car"];
 
     var tb = $("lignes"); tb.textContent = "";
-    var liste = donnees.slice().reverse().filter(function (r) { return !q || (r.nom || "").toLowerCase().indexOf(q) > -1; });
+    var voirAnc = $("voirAnc").checked;
+    var liste = donnees.slice().reverse().filter(function (r) { return (voirAnc || !r.remplacee) && (!q || (r.nom || "").toLowerCase().indexOf(q) > -1); });
     if (!liste.length) {
       var tr0 = document.createElement("tr"); var td0 = document.createElement("td");
-      td0.colSpan = 10; td0.className = "vide"; td0.textContent = donnees.length ? "Aucun nom ne correspond." : "Aucune réponse pour l'instant.";
+      td0.colSpan = 11; td0.className = "vide"; td0.textContent = donnees.length ? "Aucun nom ne correspond." : "Aucune réponse pour l'instant.";
       tr0.appendChild(td0); tb.appendChild(tr0); return;
     }
     liste.forEach(function (r) {
       var tr = document.createElement("tr");
-      if (r.present !== "oui") tr.className = "non";
+      if (r.remplacee) tr.className = "ancienne";
+      else if (r.present !== "oui") tr.className = "non";
       var d = new Date(r.recu_le);
       var cells = [
         isNaN(d) ? "" : d.toLocaleDateString("fr-FR") + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
@@ -132,15 +145,50 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
       ];
       cells.forEach(function (c, i) {
         var td = document.createElement("td");
-        if (i === 2) { var s = document.createElement("span"); s.className = "pill " + (r.present === "oui" ? "oui" : "non"); s.textContent = r.present === "oui" ? "Oui" : "Non"; td.appendChild(s); }
+        if (i === 2) {
+          var s = document.createElement("span");
+          s.className = "pill " + (r.remplacee ? "anc" : (r.present === "oui" ? "oui" : "non"));
+          s.textContent = r.remplacee ? "Remplacée" : (r.present === "oui" ? "Oui" : "Non");
+          td.appendChild(s);
+        }
         else { td.textContent = c == null ? "" : String(c); }
         if (i === 3 || i === 4) td.className = "n";
         tr.appendChild(td);
       });
+      var tdS = document.createElement("td");
+      if (r.id) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "suppr"; b.textContent = "Supprimer";
+        b.addEventListener("click", function () { supprimer(r, b); });
+        tdS.appendChild(b);
+      }
+      tr.appendChild(tdS);
       tb.appendChild(tr);
     });
   }
 
+  function supprimer(r, b) {
+    var quand = new Date(r.recu_le);
+    var cleN = function (n) { return String(n || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim(); };
+    var autres = donnees.filter(function (x) { return x.id !== r.id && cleN(x.nom) === cleN(r.nom); });
+    var txt = "Supprimer la réponse de « " + r.nom + " »" + (isNaN(quand) ? "" : " du " + quand.toLocaleDateString("fr-FR")) + " ?\n\nElle sera effacée pour de bon."
+      + (!r.remplacee && autres.length ? " Son ancienne réponse comptera de nouveau (et sa chambre avec)." : "");
+    if (!window.confirm(txt)) return;
+    b.disabled = true; b.textContent = "…";
+    fetch(api + "/admin?id=" + encodeURIComponent(r.id), { method: "DELETE", headers: { Authorization: "Bearer " + cle } })
+      .then(function (res) { return res.json().then(function (j) { return { ok: res.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.j.error || "Erreur.");
+        donnees = donnees.filter(function (x) { return x.id !== r.id; });
+        // la plus récente des réponses restantes de ce nom redevient l'actuelle
+        var memes = donnees.filter(function (x) { return cleN(x.nom) === cleN(r.nom); });
+        memes.forEach(function (x, i) { x.remplacee = i < memes.length - 1; });
+        afficher();
+      })
+      .catch(function (e) { b.disabled = false; b.textContent = "Supprimer"; err(e.message || "La suppression n'a pas marché."); });
+  }
+
+  $("voirAnc").addEventListener("change", afficher);
   $("login").addEventListener("submit", function (e) { e.preventDefault(); cle = $("cle").value; charger(); });
   $("filtre").addEventListener("input", afficher);
   $("rafraichir").addEventListener("click", charger);
