@@ -56,7 +56,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
       <div class="stat"><b id="sAdu">0</b><span>adultes et ados</span></div>
       <div class="stat"><b id="sEnf">0</b><span>enfants de moins de 12 ans</span></div>
       <div class="stat"><b id="sAbs">0</b><span>réponses « non »</span></div>
-      <div class="stat"><b id="sDod">–</b><span>dormir : gîte / tente / camping-car</span></div>
+      <div class="stat"><b id="sDod">–</b><span>dormir : chambre / tente / camping-car</span></div>
     </div>
     <div class="barre">
       <input id="filtre" type="search" placeholder="Chercher un nom…" aria-label="Chercher un nom">
@@ -81,7 +81,7 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
   var api = WORKER_URL.replace(/\/$/, "");
   var cle = "", donnees = [];
   try { cle = sessionStorage.getItem("mariage-admin") || ""; } catch (e) {}
-  var lib = { gite: "Gîte/chambre", tente: "Tente", "camping-car": "Camping-car", non: "Non", "": "" };
+  var lib = { gite: "Chambre", tente: "Tente", "camping-car": "Camping-car", non: "Non", "": "" };
 
   function err(t) { $("err").textContent = t; $("err").hidden = !t; }
 

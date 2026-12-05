@@ -117,6 +117,12 @@ section+section{border-top:1px solid var(--creme-2)}
 .opt .em{font-size:2rem;line-height:1}
 .opt h3{font-size:1.35rem;margin:.5rem 0 .3rem}
 .opt p{color:var(--doux);font-size:.95rem;margin:0}
+.places{display:flex;justify-content:center;margin:1.4rem 0 0}
+.places span{display:inline-block;max-width:100%;padding:.6em 1.2em;border-radius:22px;background:var(--sauge-c);color:var(--sauge-f);font-weight:700;text-align:center;line-height:1.4}
+.places b{font:600 1.45rem/1 var(--serif);font-variant-numeric:lining-nums;vertical-align:-.08em}
+.places.complet span{background:#f3e3df;color:#7a2e22}
+.choix input:disabled+span{opacity:.45;cursor:not-allowed}
+.choix span small{display:block;font-size:.75rem;font-weight:600;opacity:.85}
 .encadre{max-width:760px;margin:1.6rem auto 0;background:var(--bois-c);border-radius:var(--r);padding:18px 22px;color:#4d3c2b}
 .encadre ul{margin:.3rem 0 0;padding-left:1.2em}
 .encadre li{margin:.2rem 0}
@@ -330,9 +336,10 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
   <div class="wrap">
     <span class="eyebrow">Pour prolonger la fête</span>
     <h2>Dormir sur place</h2>
-    <p class="lead">Tu peux rester dormir au domaine. Les places sont limitées : premier arrivé, premier servi. Indique ton choix dans le formulaire de réponse.</p>
+    <p class="lead">Tu peux rester dormir au domaine. Les couchages sont attribués dans l'ordre des réponses : premier arrivé, premier servi. Indique ton choix dans le formulaire de réponse.</p>
+    <p class="places" id="places" aria-live="polite" hidden><span id="placesTxt"></span></p>
     <div class="dormir">
-      <div class="opt"><div class="em" aria-hidden="true">🛏️</div><h3>Chambres et gîte</h3><p>Sur le domaine, à deux pas de la salle.</p></div>
+      <div class="opt"><div class="em" aria-hidden="true">🛏️</div><h3>Chambres</h3><p>5 chambres de 6 couchages en lits superposés, chacune avec douche et WC, à deux pas de la salle.</p></div>
       <div class="opt"><div class="em" aria-hidden="true">⛺</div><h3>Tente</h3><p>Viens avec ta tente et plante-la sur place.</p></div>
       <div class="opt"><div class="em" aria-hidden="true">🚐</div><h3>Camping-car</h3><p>Viens avec ta caravane ou ton camping-car.</p></div>
     </div>
@@ -340,7 +347,9 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
       <strong>À savoir</strong>
       <ul>
         <li>Une participation sera demandée, son montant sera précisé plus tard.</li>
-        <li>Dans les chambres et le gîte, les lits ont des draps-housses : apporte ton duvet ou ta couette et ta serviette de toilette.</li>
+        <li>Les chambres sont en <strong>lits superposés</strong> : pense-y pour les tout-petits et pour ceux qui préfèrent ne pas grimper.</li>
+        <li>Les lits ont des draps-housses : apporte ton duvet ou ta couette et ta serviette de toilette.</li>
+        <li>Le gîte équestre du domaine (18 lits) n'est pas encore confirmé : on te tient au courant.</li>
         <li>Sinon, il y a des hôtels et des gîtes autour de Lisieux.</li>
       </ul>
     </div>
@@ -391,7 +400,7 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
           <fieldset class="champ">
             <legend>Tu veux dormir sur place ?</legend>
             <div class="choix quatre">
-              <label><input type="radio" name="hebergement" value="gite"><span><i aria-hidden="true">🛏️</i>Gîte ou chambre</span></label>
+              <label><input type="radio" name="hebergement" value="gite"><span><i aria-hidden="true">🛏️</i>Chambre au domaine<small id="placesForm"></small></span></label>
               <label><input type="radio" name="hebergement" value="tente"><span><i aria-hidden="true">⛺</i>Tente</span></label>
               <label><input type="radio" name="hebergement" value="camping-car"><span><i aria-hidden="true">🚐</i>Camping-car</span></label>
               <label><input type="radio" name="hebergement" value="non" checked><span><i aria-hidden="true">🚗</i>Non merci</span></label>
@@ -553,7 +562,7 @@ var CONFIG = {
 
   function valeur(name) { var el = form.querySelector("input[name=" + name + "]:checked"); return el ? el.value : ""; }
 
-  var libHeb = { gite: "gîte ou chambre", tente: "tente", "camping-car": "camping-car", non: "non" };
+  var libHeb = { gite: "chambre au domaine", tente: "tente", "camping-car": "camping-car", non: "non" };
   function donnees() {
     var present = valeur("present");
     return {
@@ -589,6 +598,34 @@ var CONFIG = {
   }
   majLiens();
 
+  /* Couchages restants */
+  var places = null;
+  function majPlaces() {
+    if (!places) return;
+    var r = places.restants;
+    var t = $("placesTxt"); t.textContent = "";
+    if (r === 0) { t.textContent = "Les chambres du domaine sont complètes"; }
+    else {
+      var b = document.createElement("b"); b.textContent = r;
+      t.append("Il reste ", b, " " + (r > 1 ? "couchages" : "couchage") + " sur " + places.total + " dans les chambres");
+    }
+    $("places").hidden = false;
+    $("places").classList.toggle("complet", r === 0);
+    var radio = form.querySelector("input[name=hebergement][value=gite]");
+    var trop = compte.personnes > r;
+    $("placesForm").textContent = r === 0 ? "complet" : r + (r > 1 ? " places restantes" : " place restante");
+    radio.disabled = trop;
+    if (trop && radio.checked) { radio.checked = false; form.querySelector("input[name=hebergement][value=non]").checked = true; }
+  }
+  function chargerPlaces() {
+    if (!api) return;
+    fetch(api + "/places").then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && typeof j.restants === "number") { places = j; majPlaces(); } })
+      .catch(function () {});
+  }
+  chargerPlaces();
+  form.querySelectorAll("[data-cpt]").forEach(function (b) { b.addEventListener("click", majPlaces); });
+
   function erreur(t) { var m = $("formMsg"); m.className = "msg err"; m.textContent = t; m.hidden = false; }
 
   form.addEventListener("submit", function (e) {
@@ -605,7 +642,8 @@ var CONFIG = {
     fetch(api + "/rsvp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d), signal: ctrl.signal })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {
-        if (!res.ok) { erreur((res.j && res.j.error) || "L'envoi n'a pas marché. Réessaie, ou réponds par e-mail ou WhatsApp."); return; }
+        if (!res.ok) { erreur((res.j && res.j.error) || "L'envoi n'a pas marché. Réessaie, ou réponds par e-mail ou WhatsApp."); if (res.j && typeof res.j.restants === "number") chargerPlaces(); return; }
+        if (res.j && res.j.places) { places = res.j.places; majPlaces(); }
         $("merciTitre").textContent = d.present === "oui" ? "Merci, on a hâte de te voir !" : "Merci pour ta réponse";
         $("merciTexte").textContent = d.present === "oui"
           ? "Ta réponse est bien enregistrée (" + d.personnes + (d.personnes > 1 ? " personnes" : " personne") + "). Rendez-vous le 5 juin 2027 !"
