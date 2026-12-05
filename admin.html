@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Réponses · Mariage Audrey &amp; Thomas</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Mulish";font-weight:400;src:url(fonts/mulish-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Mulish";font-weight:700;src:url(fonts/mulish-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:600;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2")}
+:root{--creme:#f4efe4;--papier:#fbf8f2;--sauge:#6e7c5a;--sauge-f:#46523a;--sauge-c:#dfe4d3;--encre:#2f3427;--doux:#5f6655;--bord:#e2dac9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--creme);color:var(--encre);font:400 15px/1.5 "Mulish",system-ui,sans-serif}
+[hidden]{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px 60px}
+h1{font:600 2.2rem/1.1 "Cormorant Garamond",Georgia,serif;color:var(--sauge-f);margin:0 0 16px}
+form{display:flex;gap:8px;flex-wrap:wrap;max-width:520px}
+input{flex:1;min-width:200px;font:inherit;font-size:16px;padding:10px 14px;border:1.5px solid #cfc8b8;border-radius:10px}
+button,.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--sauge-f);background:var(--sauge-f);color:#fff;font:700 .95rem/1 "Mulish",sans-serif;cursor:pointer;display:inline-flex;align-items:center}
+button.ghost{background:transparent;color:var(--sauge-f)}
+.err{color:#7a2e22;font-weight:700;margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}
+.stat{background:var(--papier);border:1px solid var(--bord);border-radius:14px;padding:14px}
+.stat b{display:block;font:600 2rem/1 "Cormorant Garamond",serif;color:var(--sauge-f);font-variant-numeric:lining-nums tabular-nums}
+.stat span{color:var(--doux);font-size:.85rem}
+.barre{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.barre input{flex:0 1 260px;min-width:160px}
+.table{overflow-x:auto;background:var(--papier);border:1px solid var(--bord);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--bord);vertical-align:top}
+th{background:var(--sauge-c);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;position:sticky;top:0}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.non td{color:var(--doux)}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:700}
+.pill.oui{background:#e4ecd9;color:#33422a}.pill.non{background:#f3e3df;color:#7a2e22}
+.vide{padding:24px;text-align:center;color:var(--doux)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Réponses au mariage</h1>
+
+  <form id="login">
+    <label for="cle" style="position:absolute;left:-9999px">Mot de passe</label>
+    <input id="cle" type="password" autocomplete="current-password" placeholder="Mot de passe (ADMIN_KEY)">
+    <button type="submit">Voir les réponses</button>
+  </form>
+  <div id="err" class="err" hidden></div>
+
+  <div id="vue" hidden>
+    <div class="stats">
+      <div class="stat"><b id="sRep">0</b><span>réponses</span></div>
+      <div class="stat"><b id="sPres">0</b><span>personnes présentes</span></div>
+      <div class="stat"><b id="sAdu">0</b><span>adultes et ados</span></div>
+      <div class="stat"><b id="sEnf">0</b><span>enfants de moins de 12 ans</span></div>
+      <div class="stat"><b id="sAbs">0</b><span>réponses « non »</span></div>
+      <div class="stat"><b id="sDod">–</b><span>dormir : gîte / tente / camping-car</span></div>
+    </div>
+    <div class="barre">
+      <input id="filtre" type="search" placeholder="Chercher un nom…" aria-label="Chercher un nom">
+      <button type="button" class="ghost" id="rafraichir">Actualiser</button>
+      <button type="button" id="csv">Télécharger le tableau (CSV)</button>
+    </div>
+    <div class="table">
+      <table>
+        <thead><tr><th>Reçu le</th><th>Nom</th><th>Présent</th><th>Pers.</th><th>Enf.</th><th>Dormir</th><th>Régime</th><th>E-mail</th><th>Message</th></tr></thead>
+        <tbody id="lignes"></tbody>
+      </table>
+    </div>
+    <p style="color:var(--doux);font-size:.85rem;margin-top:10px">Si une famille a répondu deux fois, c'est la réponse la plus récente qui compte : les doublons restent visibles ici, à toi de les repérer (ils sont triés par date).</p>
+  </div>
+</div>
+
+<script>
+var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // relais Cloudflare
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var api = WORKER_URL.replace(/\/$/, "");
+  var cle = "", donnees = [];
+  try { cle = sessionStorage.getItem("mariage-admin") || ""; } catch (e) {}
+  var lib = { gite: "Gîte/chambre", tente: "Tente", "camping-car": "Camping-car", non: "Non", "": "" };
+
+  function err(t) { $("err").textContent = t; $("err").hidden = !t; }
+
+  function charger() {
+    if (!api) { err("Renseigne WORKER_URL en haut du fichier admin.html."); return; }
+    err("");
+    fetch(api + "/admin", { headers: { Authorization: "Bearer " + cle } })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) { err(res.j.error || "Erreur."); $("vue").hidden = true; $("login").hidden = false; return; }
+        try { sessionStorage.setItem("mariage-admin", cle); } catch (e) {}
+        donnees = res.j.reponses || [];
+        $("login").hidden = true; $("vue").hidden = false;
+        afficher();
+      })
+      .catch(function () { err("Impossible de joindre le relais. Vérifie WORKER_URL et ta connexion."); });
+  }
+
+  function afficher() {
+    var q = $("filtre").value.trim().toLowerCase();
+    var oui = donnees.filter(function (r) { return r.present === "oui"; });
+    var pers = oui.reduce(function (s, r) { return s + (r.personnes || 0); }, 0);
+    var enf = oui.reduce(function (s, r) { return s + (r.enfants || 0); }, 0);
+    var dod = { gite: 0, tente: 0, "camping-car": 0 };
+    oui.forEach(function (r) { if (dod[r.hebergement] !== undefined) dod[r.hebergement] += r.personnes || 0; });
+    $("sRep").textContent = donnees.length;
+    $("sPres").textContent = pers;
+    $("sAdu").textContent = pers - enf;
+    $("sEnf").textContent = enf;
+    $("sAbs").textContent = donnees.length - oui.length;
+    $("sDod").textContent = dod.gite + " / " + dod.tente + " / " + dod["camping-car"];
+
+    var tb = $("lignes"); tb.textContent = "";
+    var liste = donnees.slice().reverse().filter(function (r) { return !q || (r.nom || "").toLowerCase().indexOf(q) > -1; });
+    if (!liste.length) {
+      var tr0 = document.createElement("tr"); var td0 = document.createElement("td");
+      td0.colSpan = 9; td0.className = "vide"; td0.textContent = donnees.length ? "Aucun nom ne correspond." : "Aucune réponse pour l'instant.";
+      tr0.appendChild(td0); tb.appendChild(tr0); return;
+    }
+    liste.forEach(function (r) {
+      var tr = document.createElement("tr");
+      if (r.present !== "oui") tr.className = "non";
+      var d = new Date(r.recu_le);
+      var cells = [
+        isNaN(d) ? "" : d.toLocaleDateString("fr-FR") + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
+        r.nom, null, r.present === "oui" ? r.personnes : "", r.present === "oui" ? r.enfants : "",
+        lib[r.hebergement] || "", r.regime, r.email, r.message
+      ];
+      cells.forEach(function (c, i) {
+        var td = document.createElement("td");
+        if (i === 2) { var s = document.createElement("span"); s.className = "pill " + (r.present === "oui" ? "oui" : "non"); s.textContent = r.present === "oui" ? "Oui" : "Non"; td.appendChild(s); }
+        else { td.textContent = c == null ? "" : String(c); }
+        if (i === 3 || i === 4) td.className = "n";
+        tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+  }
+
+  $("login").addEventListener("submit", function (e) { e.preventDefault(); cle = $("cle").value; charger(); });
+  $("filtre").addEventListener("input", afficher);
+  $("rafraichir").addEventListener("click", charger);
+  $("csv").addEventListener("click", function () {
+    fetch(api + "/admin?format=csv", { headers: { Authorization: "Bearer " + cle } })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.blob(); })
+      .then(function (b) {
+        var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "reponses-mariage.csv";
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      })
+      .catch(function () { err("Le téléchargement n'a pas marché."); });
+  });
+  if (cle) charger();
+})();
+</script>
+</body>
+</html>
