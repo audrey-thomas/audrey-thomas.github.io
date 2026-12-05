@@ -122,7 +122,26 @@ section+section{border-top:1px solid var(--creme-2)}
 .places b{font:600 1.45rem/1 var(--serif);font-variant-numeric:lining-nums;vertical-align:-.08em}
 .places.complet span{background:#f3e3df;color:#7a2e22}
 .choix input:disabled+span{opacity:.45;cursor:not-allowed}
-.choix span small{display:block;font-size:.75rem;font-weight:600;opacity:.85}
+.champ .choix span small{display:block;margin-top:2px;font-size:.75rem;font-weight:600;color:inherit;opacity:.85}
+.chambres{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:1.4rem}
+.ch{background:var(--papier);border:1px solid var(--creme-2);border-radius:16px;padding:14px 14px 12px}
+.ch.pleine{background:#f1ede4}
+.ch h4{margin:0 0 10px;font:600 1.3rem/1.1 var(--serif);color:var(--sauge-f);font-variant-numeric:lining-nums}
+.ch h4 small{display:block;margin-top:4px;font:700 .78rem/1 var(--sans);color:var(--bois)}
+.ch.pleine h4 small{color:#7a2e22}
+.lits{display:flex;gap:8px;margin-bottom:10px}
+.lit{flex:1;display:flex;flex-direction:column;gap:5px;padding:5px;border:2px solid #b89a7c;border-top-width:3px;border-radius:5px}
+.lit i{display:block;height:15px;border-radius:3px;background:var(--creme-2)}
+.lit i.pris{background:var(--sauge)}
+.ch ul{list-style:none;margin:0;padding:0;font-size:.86rem;line-height:1.35;color:var(--doux)}
+.ch li{overflow-wrap:anywhere}
+.ch li+li{margin-top:2px}
+.ch .libre{font-style:italic;opacity:.8}
+.legende{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:.82rem;color:var(--doux)}
+.legende i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px;background:var(--creme-2)}
+.legende i.pris{background:var(--sauge)}
+.choix.cinq{grid-template-columns:repeat(2,1fr)}
+@media (min-width:560px){.choix.cinq{grid-template-columns:repeat(3,1fr)}}
 .encadre{max-width:760px;margin:1.6rem auto 0;background:var(--bois-c);border-radius:var(--r);padding:18px 22px;color:#4d3c2b}
 .encadre ul{margin:.3rem 0 0;padding-left:1.2em}
 .encadre li{margin:.2rem 0}
@@ -338,8 +357,11 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
     <h2>Dormir sur place</h2>
     <p class="lead">Tu peux rester dormir au domaine. Les couchages sont attribués dans l'ordre des réponses : premier arrivé, premier servi. Indique ton choix dans le formulaire de réponse.</p>
     <p class="places" id="places" aria-live="polite" hidden><span id="placesTxt"></span></p>
+    <div class="chambres" id="plan" hidden></div>
+    <p class="note" id="aPlacer" hidden></p>
+    <p class="legende" id="planLegende" hidden><span><i class="pris"></i>lit pris</span><span><i></i>lit libre</span><span>Chaque chambre : 3 lits superposés (haut et bas)</span></p>
     <div class="dormir">
-      <div class="opt"><div class="em" aria-hidden="true">🛏️</div><h3>Chambres</h3><p>5 chambres de 6 couchages en lits superposés, chacune avec douche et WC, à deux pas de la salle.</p></div>
+      <div class="opt"><div class="em" aria-hidden="true">🛏️</div><h3>Chambres</h3><p>5 chambres de 6 couchages en lits superposés, chacune avec douche et WC. Tu choisis ta chambre, et donc tes voisins, en répondant.</p></div>
       <div class="opt"><div class="em" aria-hidden="true">⛺</div><h3>Tente</h3><p>Viens avec ta tente et plante-la sur place.</p></div>
       <div class="opt"><div class="em" aria-hidden="true">🚐</div><h3>Camping-car</h3><p>Viens avec ta caravane ou ton camping-car.</p></div>
     </div>
@@ -405,6 +427,11 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
               <label><input type="radio" name="hebergement" value="camping-car"><span><i aria-hidden="true">🚐</i>Camping-car</span></label>
               <label><input type="radio" name="hebergement" value="non" checked><span><i aria-hidden="true">🚗</i>Non merci</span></label>
             </div>
+          </fieldset>
+
+          <fieldset class="champ" id="choixChambre" hidden>
+            <legend>Quelle chambre ? <small>Le plan de la partie « Dormir sur place » montre qui y dort déjà. Toute ta famille doit tenir dans la même chambre.</small></legend>
+            <div class="choix cinq" id="listeChambres"></div>
           </fieldset>
 
           <div class="champ">
@@ -571,6 +598,7 @@ var CONFIG = {
       personnes: present === "oui" ? compte.personnes : 0,
       enfants: present === "oui" ? compte.enfants : 0,
       hebergement: present === "oui" ? (valeur("hebergement") || "non") : "",
+      chambre: present === "oui" && valeur("hebergement") === "gite" ? valeur("chambre") : "",
       regime: present === "oui" ? $("regime").value.trim() : "",
       email: $("email").value.trim(),
       message: $("message").value.trim(),
@@ -581,7 +609,7 @@ var CONFIG = {
     var l = ["Réponse au mariage d'Audrey et Thomas (5 juin 2027)", "Nom : " + (d.nom || "…")];
     if (d.present === "oui") {
       l.push("Présent : oui", "Nombre de personnes : " + d.personnes, "Dont enfants de moins de 12 ans : " + d.enfants,
-        "Dormir sur place : " + libHeb[d.hebergement]);
+        "Dormir sur place : " + libHeb[d.hebergement] + (d.chambre ? " (" + nomChambre(d.chambre) + ")" : ""));
       if (d.regime) l.push("Allergies ou régime : " + d.regime);
     } else if (d.present === "non") {
       l.push("Présent : non");
@@ -611,12 +639,70 @@ var CONFIG = {
     }
     $("places").hidden = false;
     $("places").classList.toggle("complet", r === 0);
+    var chambres = Array.isArray(places.chambres) ? places.chambres : [];
     var radio = form.querySelector("input[name=hebergement][value=gite]");
-    var trop = compte.personnes > r;
+    var maxCh = chambres.reduce(function (m, c) { return Math.max(m, c.restants); }, chambres.length ? 0 : r);
+    var trop = compte.personnes > Math.min(r, maxCh);
     $("placesForm").textContent = r === 0 ? "complet" : r + (r > 1 ? " places restantes" : " place restante");
     radio.disabled = trop;
     if (trop && radio.checked) { radio.checked = false; form.querySelector("input[name=hebergement][value=non]").checked = true; }
+    dessinerPlan(chambres);
+    dessinerChoix(chambres);
   }
+  function nomChambre(id) {
+    var c = places && places.chambres && places.chambres.filter(function (x) { return x.id === id; })[0];
+    return c ? c.nom.toLowerCase() : "chambre " + id;
+  }
+  function dessinerPlan(chambres) {
+    var plan = $("plan"); plan.textContent = "";
+    if (!chambres.length) { plan.hidden = true; $("planLegende").hidden = true; return; }
+    chambres.forEach(function (c) {
+      var d = document.createElement("div"); d.className = "ch" + (c.restants === 0 ? " pleine" : "");
+      var h = document.createElement("h4"); h.textContent = c.nom;
+      var sm = document.createElement("small"); sm.textContent = c.restants === 0 ? "complète" : c.restants + (c.restants > 1 ? " places" : " place");
+      h.appendChild(sm); d.appendChild(h);
+      var lits = document.createElement("div"); lits.className = "lits";
+      lits.setAttribute("role", "img"); lits.setAttribute("aria-label", c.pris + " lits pris sur " + c.capacite);
+      var nbLits = Math.ceil(c.capacite / 2);
+      for (var i = 0; i < nbLits; i++) {
+        var l = document.createElement("div"); l.className = "lit";
+        var haut = document.createElement("i"), bas = document.createElement("i");
+        // les lits du bas se remplissent d'abord, puis ceux du haut
+        if (i < c.pris) bas.className = "pris";
+        if (nbLits + i < c.pris) haut.className = "pris";
+        l.appendChild(haut); l.appendChild(bas); lits.appendChild(l);
+      }
+      d.appendChild(lits);
+      var ul = document.createElement("ul");
+      (c.occupants || []).forEach(function (o) {
+        var li = document.createElement("li"); li.textContent = o.nom + " (" + o.personnes + ")"; ul.appendChild(li);
+      });
+      if (!(c.occupants || []).length) { var li0 = document.createElement("li"); li0.className = "libre"; li0.textContent = "Personne pour l'instant"; ul.appendChild(li0); }
+      d.appendChild(ul); plan.appendChild(d);
+    });
+    plan.hidden = false; $("planLegende").hidden = false;
+    var ap = places.aPlacer || [];
+    $("aPlacer").hidden = !ap.length;
+    $("aPlacer").textContent = ap.length ? "Ont déjà réservé, chambre à choisir : " + ap.map(function (o) { return o.nom + " (" + o.personnes + ")"; }).join(", ") + "." : "";
+  }
+  function dessinerChoix(chambres) {
+    var box = $("listeChambres"), avant = valeur("chambre"); box.textContent = "";
+    chambres.forEach(function (c) {
+      var lab = document.createElement("label");
+      var inp = document.createElement("input"); inp.type = "radio"; inp.name = "chambre"; inp.value = c.id;
+      inp.disabled = compte.personnes > c.restants;
+      if (avant === c.id && !inp.disabled) inp.checked = true;
+      var sp = document.createElement("span"); sp.textContent = c.nom;
+      var sm = document.createElement("small");
+      sm.textContent = c.restants === 0 ? "complète" : c.restants + (c.restants > 1 ? " places" : " place") + ((c.occupants || []).length ? " · " + c.occupants.map(function (o) { return o.nom; }).join(", ") : "");
+      sp.appendChild(sm); lab.appendChild(inp); lab.appendChild(sp); box.appendChild(lab);
+    });
+    majChoixChambre();
+  }
+  function majChoixChambre() {
+    $("choixChambre").hidden = !(valeur("present") === "oui" && valeur("hebergement") === "gite" && places && places.chambres);
+  }
+  form.addEventListener("change", function (e) { if (e.target && e.target.name === "hebergement") majChoixChambre(); });
   function chargerPlaces() {
     if (!api) return;
     fetch(api + "/places").then(function (r) { return r.ok ? r.json() : null; })
@@ -635,6 +721,7 @@ var CONFIG = {
     if (!d.nom) { erreur("Indique ton nom (ou celui de ta famille)."); $("nom").focus(); return; }
     if (!d.present) { erreur("Dis-nous si tu seras là."); return; }
     if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { erreur("L'adresse e-mail ne semble pas valide."); $("email").focus(); return; }
+    if (d.hebergement === "gite" && places && places.chambres && !d.chambre) { erreur("Choisis ta chambre."); $("choixChambre").scrollIntoView({ block: "center" }); return; }
     if (!api) { erreur("L'envoi en ligne n'est pas encore activé : utilise les boutons e-mail ou WhatsApp juste en dessous."); return; }
 
     var b = $("envoyer"); b.disabled = true; b.textContent = "Envoi…";
@@ -642,7 +729,7 @@ var CONFIG = {
     fetch(api + "/rsvp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d), signal: ctrl.signal })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {
-        if (!res.ok) { erreur((res.j && res.j.error) || "L'envoi n'a pas marché. Réessaie, ou réponds par e-mail ou WhatsApp."); if (res.j && typeof res.j.restants === "number") chargerPlaces(); return; }
+        if (!res.ok) { erreur((res.j && res.j.error) || "L'envoi n'a pas marché. Réessaie, ou réponds par e-mail ou WhatsApp."); if (res.j && res.j.places) { places = res.j.places; majPlaces(); } else if (res.j && typeof res.j.restants === "number") chargerPlaces(); return; }
         if (res.j && res.j.places) { places = res.j.places; majPlaces(); }
         $("merciTitre").textContent = d.present === "oui" ? "Merci, on a hâte de te voir !" : "Merci pour ta réponse";
         $("merciTexte").textContent = d.present === "oui"

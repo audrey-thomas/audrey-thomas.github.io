@@ -65,7 +65,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
     </div>
     <div class="table">
       <table>
-        <thead><tr><th>Reçu le</th><th>Nom</th><th>Présent</th><th>Pers.</th><th>Enf.</th><th>Dormir</th><th>Régime</th><th>E-mail</th><th>Message</th></tr></thead>
+        <thead><tr><th>Reçu le</th><th>Nom</th><th>Présent</th><th>Pers.</th><th>Enf.</th><th>Dormir</th><th>Chambre</th><th>Régime</th><th>E-mail</th><th>Message</th></tr></thead>
         <tbody id="lignes"></tbody>
       </table>
     </div>
@@ -118,7 +118,7 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
     var liste = donnees.slice().reverse().filter(function (r) { return !q || (r.nom || "").toLowerCase().indexOf(q) > -1; });
     if (!liste.length) {
       var tr0 = document.createElement("tr"); var td0 = document.createElement("td");
-      td0.colSpan = 9; td0.className = "vide"; td0.textContent = donnees.length ? "Aucun nom ne correspond." : "Aucune réponse pour l'instant.";
+      td0.colSpan = 10; td0.className = "vide"; td0.textContent = donnees.length ? "Aucun nom ne correspond." : "Aucune réponse pour l'instant.";
       tr0.appendChild(td0); tb.appendChild(tr0); return;
     }
     liste.forEach(function (r) {
@@ -128,7 +128,7 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
       var cells = [
         isNaN(d) ? "" : d.toLocaleDateString("fr-FR") + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
         r.nom, null, r.present === "oui" ? r.personnes : "", r.present === "oui" ? r.enfants : "",
-        lib[r.hebergement] || "", r.regime, r.email, r.message
+        lib[r.hebergement] || "", r.hebergement === "gite" ? (r.chambre ? (r.chambre === "gite" ? "Gîte" : "Ch. " + r.chambre) : "à placer") : "", r.regime, r.email, r.message
       ];
       cells.forEach(function (c, i) {
         var td = document.createElement("td");
