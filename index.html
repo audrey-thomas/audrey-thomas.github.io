@@ -183,6 +183,15 @@ textarea{min-height:84px;resize:vertical}
 .autres{margin-top:18px;padding-top:16px;border-top:1px dashed #cfc8b8;text-align:center;font-size:.92rem;color:var(--doux)}
 .autres .liens{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
 .merci{text-align:center;padding:12px 0}
+.verrou{display:flex;gap:8px;align-items:center;margin-top:10px!important;font-size:.9rem!important;color:var(--doux)}
+.verrou svg{width:16px;height:16px;flex:none;stroke:var(--sauge-f);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.verrou a{color:var(--sauge-f);font-weight:700}
+.merci-lieux{margin:18px auto 14px;max-width:460px;text-align:left;background:var(--papier);border:1px solid var(--creme-2);border-radius:14px;padding:14px 16px}
+.merci-lieux p{margin:0 0 8px;color:var(--doux);font-size:.95rem}
+.merci-lieux a{color:var(--sauge-f);font-weight:700}
+.lien-perso{display:flex;gap:8px;align-items:center}
+.lien-perso input{flex:1;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border:1.5px solid #cfc8b8;border-radius:10px;background:#fff;color:var(--encre)}
+.merci-lieux .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .merci .em{font-size:2.6rem}
 .merci h3{font-size:2rem;margin:.4rem 0}
 
@@ -264,7 +273,7 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
     <span class="eyebrow">Nous nous marions</span>
     <h1>Audrey <span class="et">&amp;</span> Thomas</h1>
     <p class="date">Samedi 5 juin 2027</p>
-    <p class="lieu">Hermival-les-Vaux &amp; Firfol · Pays d'Auge</p>
+    <p class="lieu" id="heroLieu">Près de Lisieux · Pays d'Auge</p>
 
     <div class="compte" aria-live="off" id="compte">
       <div><b id="cJ">–</b><span>jours</span></div>
@@ -291,8 +300,9 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
         <div>
           <p class="h">14 h 30</p>
           <h3>Cérémonie religieuse</h3>
-          <p>Église Saint-Germain d'Hermival-les-Vaux (14100). Pense à arriver un peu en avance pour t'installer.</p>
-          <div class="liens iti"><span>Itinéraire vers l'église :</span><a class="btn ghost petit" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=49.1666587,0.2841611">Google Maps</a><a class="btn ghost petit" target="_blank" rel="noopener" href="https://waze.com/ul?ll=49.1666587,0.2841611&amp;navigate=yes">Waze</a><a class="btn ghost petit" target="_blank" rel="noopener" href="https://maps.apple.com/?daddr=49.1666587,0.2841611&amp;dirflg=d">Apple Plans</a></div>
+          <p id="txtEglise">Dans une église près de Lisieux. Pense à arriver un peu en avance pour t'installer.</p>
+          <div class="liens iti" id="itiEglise" hidden></div>
+          <p class="verrou" data-verrou><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><a href="#repondre">Réponds présent</a> pour voir l'adresse et l'itinéraire.</span></p>
         </div>
       </li>
       <li>
@@ -300,8 +310,9 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
         <div>
           <p class="h">Après la cérémonie</p>
           <h3>Vin d'honneur</h3>
-          <p>Au Club House du domaine équestre de Firfol, tout près de l'église.</p>
-          <div class="liens iti"><span>Itinéraire vers le domaine :</span><a class="btn ghost petit" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=49.1501346,0.31201499">Google Maps</a><a class="btn ghost petit" target="_blank" rel="noopener" href="https://waze.com/ul?ll=49.1501346,0.31201499&amp;navigate=yes">Waze</a><a class="btn ghost petit" target="_blank" rel="noopener" href="https://maps.apple.com/?daddr=49.1501346,0.31201499&amp;dirflg=d">Apple Plans</a></div>
+          <p id="txtDomaine">Dans un domaine tout près de l'église, à une dizaine de minutes de Lisieux.</p>
+          <div class="liens iti" id="itiDomaine" hidden></div>
+          <p class="verrou" data-verrou><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><a href="#repondre">Réponds présent</a> pour voir l'adresse et l'itinéraire.</span></p>
         </div>
       </li>
       <li>
@@ -325,8 +336,8 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
       <article class="carte">
         <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
         <h3>Accès</h3>
-        <p>La réception a lieu au Club House du domaine équestre, 627 chemin du Rondel, 14100 Firfol, à une dizaine de minutes de Lisieux.</p>
-        <div class="liens iti"><span>Itinéraire :</span><a class="btn ghost petit" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=49.1501346,0.31201499">Google Maps</a><a class="btn ghost petit" target="_blank" rel="noopener" href="https://waze.com/ul?ll=49.1501346,0.31201499&amp;navigate=yes">Waze</a><a class="btn ghost petit" target="_blank" rel="noopener" href="https://maps.apple.com/?daddr=49.1501346,0.31201499&amp;dirflg=d">Apple Plans</a></div>
+        <p id="txtAcces">La fête a lieu dans un domaine à une dizaine de minutes de Lisieux. L'adresse exacte et les itinéraires s'affichent ici dès que tu as répondu présent.</p>
+        <div class="liens iti" id="itiAcces" hidden></div>
       </article>
       <article class="carte">
         <div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg></div>
@@ -378,7 +389,7 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
         <li>Une participation sera demandée, son montant sera précisé plus tard.</li>
         <li>Les chambres sont en <strong>lits superposés</strong> : pense-y pour les tout-petits et pour ceux qui préfèrent ne pas grimper.</li>
         <li>Les lits ont des draps-housses : apporte ton duvet ou ta couette et ta serviette de toilette.</li>
-        <li>Le gîte équestre du domaine (18 lits) n'est pas encore confirmé : on te tient au courant.</li>
+        <li>Le gîte du domaine (18 lits) n'est pas encore confirmé : on te tient au courant.</li>
         <li>Sinon, il y a des hôtels et des gîtes autour de Lisieux.</li>
       </ul>
     </div>
@@ -478,6 +489,12 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
         <div class="em" aria-hidden="true">🍏</div>
         <h3 id="merciTitre">Merci !</h3>
         <p id="merciTexte"></p>
+        <div class="merci-lieux" id="merciLieux" hidden>
+          <p>L'adresse de l'église et du domaine est maintenant affichée dans le <a href="#programme">programme</a>, avec les itinéraires.</p>
+          <p>Ton lien personnel, pour la retrouver sur un autre téléphone (garde-le pour ta famille) :</p>
+          <div class="lien-perso"><input id="lienPerso" readonly aria-label="Ton lien personnel"><button class="btn ghost petit" type="button" id="copierLien">Copier</button></div>
+          <div class="actions"><button class="btn ghost petit" type="button" id="agenda2">Ajouter à mon agenda (avec l'adresse)</button></div>
+        </div>
         <button class="btn ghost petit" type="button" id="encore">Envoyer une autre réponse</button>
       </div>
     </form>
@@ -547,6 +564,65 @@ var CONFIG = {
   if (/^https:\/\//.test(CONFIG.CAGNOTTE_URL)) { $("cagnotte").href = CONFIG.CAGNOTTE_URL; }
   else { $("cagnotte").hidden = true; $("cagnotteBientot").hidden = false; }
 
+  /* ---------- Adresses : réservées aux invités qui ont répondu présent ---------- */
+  var CLE_ACCES = "mariage-acces";
+  var acces = { jeton: "", lieux: null };
+  var textesPublics = {};
+  ["heroLieu", "txtEglise", "txtDomaine", "txtAcces"].forEach(function (id) { textesPublics[id] = $(id).textContent; });
+  function lireJeton() { try { return localStorage.getItem(CLE_ACCES) || ""; } catch (e) { return ""; } }
+  function garderJeton(j) {
+    try { if (j) localStorage.setItem(CLE_ACCES, j); else localStorage.removeItem(CLE_ACCES); return true; } catch (e) { return false; }
+  }
+  function lieu(id) { return (acces.lieux || []).filter(function (l) { return l.id === id; })[0]; }
+  function itineraire(box, l, titre) {
+    box.textContent = "";
+    var t = document.createElement("span"); t.textContent = titre; box.appendChild(t);
+    var ll = Number(l.lat) + "," + Number(l.lon);
+    [["Google Maps", "https://www.google.com/maps/dir/?api=1&destination=" + ll],
+     ["Waze", "https://waze.com/ul?ll=" + ll + "&navigate=yes"],
+     ["Apple Plans", "https://maps.apple.com/?daddr=" + ll + "&dirflg=d"]].forEach(function (x) {
+      var a = document.createElement("a");
+      a.className = "btn ghost petit"; a.target = "_blank"; a.rel = "noopener"; a.href = x[1]; a.textContent = x[0];
+      box.appendChild(a);
+    });
+    box.hidden = false;
+  }
+  function deverrouiller(jeton, lieux) {
+    acces = { jeton: jeton, lieux: lieux };
+    var e = lieu("ceremonie"), d = lieu("reception");
+    if (!e || !d) return;
+    $("heroLieu").textContent = e.commune + " & " + d.commune + " · Pays d'Auge";
+    $("txtEglise").textContent = e.titre + ", " + e.adresse + ". Pense à arriver un peu en avance pour t'installer.";
+    $("txtDomaine").textContent = "Au " + d.titre + ", " + d.adresse + ", tout près de l'église.";
+    $("txtAcces").textContent = "La réception a lieu au " + d.titre + ", " + d.adresse + ", à une dizaine de minutes de Lisieux.";
+    itineraire($("itiEglise"), e, "Itinéraire vers l'église :");
+    itineraire($("itiDomaine"), d, "Itinéraire vers le domaine :");
+    itineraire($("itiAcces"), d, "Itinéraire :");
+    document.querySelectorAll("[data-verrou]").forEach(function (el) { el.hidden = true; });
+  }
+  function verrouiller() {
+    acces = { jeton: "", lieux: null }; garderJeton("");
+    Object.keys(textesPublics).forEach(function (id) { $(id).textContent = textesPublics[id]; });
+    ["itiEglise", "itiDomaine", "itiAcces"].forEach(function (id) { $(id).hidden = true; $(id).textContent = ""; });
+    document.querySelectorAll("[data-verrou]").forEach(function (el) { el.hidden = false; });
+  }
+  function lienPerso(jeton) { return location.origin + location.pathname + "?a=" + encodeURIComponent(jeton); }
+  (function chargerAcces() {
+    var dansUrl = "";
+    try { dansUrl = new URLSearchParams(location.search).get("a") || ""; } catch (e) {}
+    var jeton = dansUrl || lireJeton();
+    if (!jeton || !api) return;
+    fetch(api + "/lieux?a=" + encodeURIComponent(jeton))
+      .then(function (r) { if (r.status === 403 && !dansUrl) garderJeton(""); return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !j.lieux) return;
+        deverrouiller(jeton, j.lieux);
+        // lien personnel retenu sur cet appareil : on le retire de la barre d'adresse (pour ne pas le partager sans le vouloir)
+        if (dansUrl && garderJeton(jeton) && history.replaceState) history.replaceState(null, "", location.pathname + location.hash);
+      })
+      .catch(function () {});
+  })();
+
   /* Compte à rebours */
   var cible = new Date(CONFIG.DATE).getTime();
   function tic() {
@@ -558,14 +634,20 @@ var CONFIG = {
   tic(); setInterval(tic, 30000);
 
   /* Agenda (.ics) */
+  function icsTxt(t) { return String(t).replace(/\\/g, "\\\\").replace(/[,;]/g, function (m) { return "\\" + m; }); }
   $("agenda").addEventListener("click", function () {
+    var e = acces.lieux && lieu("ceremonie"), d = acces.lieux && lieu("reception");
+    var ou = e && d ? e.titre + " (" + e.adresse + ") puis " + d.titre + " (" + d.adresse + ")" : "Près de Lisieux (adresse sur le site dès que tu as répondu présent)";
+    var quoi = e && d
+      ? "Cérémonie à 14 h 30 : " + e.titre + ", " + e.adresse + ". Puis vin d'honneur, dîner et soirée : " + d.titre + ", " + d.adresse + "."
+      : "Cérémonie à 14 h 30 près de Lisieux, puis vin d'honneur, dîner et soirée. L'adresse s'affiche sur le site dès que tu as répondu présent : " + location.origin + "/";
     var ics = [
       "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Audrey et Thomas//Mariage//FR", "CALSCALE:GREGORIAN",
       "BEGIN:VEVENT", "UID:mariage-audrey-thomas-20270605@mariage", "DTSTAMP:20261205T000000Z",
       "DTSTART:20270605T123000Z", "DTEND:20270606T000000Z",
       "SUMMARY:Mariage d'Audrey et Thomas",
-      "LOCATION:Église d'Hermival-les-Vaux puis Club House\\, 627 chemin du Rondel\\, 14100 Firfol",
-      "DESCRIPTION:Cérémonie à 14 h 30 à l'église d'Hermival-les-Vaux\\, puis vin d'honneur\\, dîner et soirée au domaine équestre de Firfol.",
+      "LOCATION:" + icsTxt(ou),
+      "DESCRIPTION:" + icsTxt(quoi),
       "END:VEVENT", "END:VCALENDAR"
     ].join("\r\n");
     var a = document.createElement("a");
@@ -757,6 +839,15 @@ var CONFIG = {
           : d.present === "vin"
             ? "Ta réponse est bien enregistrée (" + nbP + ", pour le vin d'honneur). Rendez-vous le 5 juin 2027 !"
             : "Ta réponse est bien enregistrée. Tu vas nous manquer, on pensera à toi.";
+        $("merciLieux").hidden = true;
+        if (res.j && res.j.acces && res.j.acces.jeton) {
+          garderJeton(res.j.acces.jeton);
+          deverrouiller(res.j.acces.jeton, res.j.acces.lieux);
+          $("lienPerso").value = lienPerso(res.j.acces.jeton);
+          $("merciLieux").hidden = false;
+        } else if (d.present === "non" && acces.jeton) {
+          verrouiller();
+        }
         $("etapeForm").hidden = true; $("etapeMerci").hidden = false;
         $("repondre").scrollIntoView({ block: "start" });
       })
@@ -764,6 +855,13 @@ var CONFIG = {
       .finally(function () { clearTimeout(t); b.disabled = false; b.textContent = "Envoyer ma réponse"; });
   });
 
+  $("copierLien").addEventListener("click", function () {
+    var b = this, v = $("lienPerso").value;
+    var ok = function () { b.textContent = "Copié !"; setTimeout(function () { b.textContent = "Copier"; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, function () { $("lienPerso").select(); });
+    else { $("lienPerso").select(); try { document.execCommand("copy"); ok(); } catch (e) {} }
+  });
+  $("agenda2").addEventListener("click", function () { $("agenda").click(); });
   $("encore").addEventListener("click", function () {
     form.reset(); compte = { personnes: 1, enfants: 0 }; majCompteurs();
     $("siPresent").hidden = true; $("siRepas").hidden = false; majChoixChambre(); $("etapeMerci").hidden = true; $("etapeForm").hidden = false; majLiens(); $("nom").focus();
@@ -801,7 +899,7 @@ var CONFIG = {
     occupe = true;
     var att = bulle("bot", "…", "att");
     var ctrl = new AbortController(); var t = setTimeout(function () { ctrl.abort(); }, 30000);
-    fetch(api + "/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: historique.slice(-10) }), signal: ctrl.signal })
+    fetch(api + "/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: historique.slice(-10), acces: acces.jeton || undefined }), signal: ctrl.signal })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {
         att.remove();

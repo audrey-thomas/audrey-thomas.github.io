@@ -42,6 +42,8 @@ tr.ancienne td{color:#9a9585;background:#f3efe6}
 .coche input{flex:none;min-width:0;width:18px;height:18px}
 button.suppr{min-height:32px;padding:0 12px;font-size:.8rem;background:transparent;color:#7a2e22;border-color:#d9b8b0}
 button.suppr:hover{background:#f3e3df}
+button.lien{min-height:32px;padding:0 12px;font-size:.8rem;background:transparent;color:var(--sauge-f);margin-right:6px}
+td.act{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -79,6 +81,7 @@ button.suppr:hover{background:#f3e3df}
       </table>
     </div>
     <p style="color:var(--doux);font-size:.85rem;margin-top:10px">Quand une famille répond plusieurs fois sous le même nom, seule sa dernière réponse compte dans les totaux, le tableau, le CSV et le plan des chambres : les anciennes sont masquées (case « Voir les anciennes réponses »). Pour une réponse de test, ou un doublon sous un autre nom (« Winkel » et « Famille Winkel »), utilise « Supprimer ».</p>
+    <p style="color:var(--doux);font-size:.85rem;margin-top:6px">Adresses : le site n'affiche l'adresse de l'église et du domaine qu'aux invités qui ont répondu présent (journée ou vin d'honneur). « Lien adresse » copie le lien personnel d'une famille, à lui envoyer si elle a répondu autrement que par le site ou change de téléphone. Ce lien cesse de marcher si la famille répond « non ».</p>
   </div>
 </div>
 
@@ -162,6 +165,14 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
         tr.appendChild(td);
       });
       var tdS = document.createElement("td");
+      tdS.className = "act";
+      if (r.acces && !r.remplacee) {
+        var bl = document.createElement("button");
+        bl.type = "button"; bl.className = "lien"; bl.textContent = "Lien adresse";
+        bl.title = "Copie le lien personnel qui affiche l'adresse de l'église et du domaine";
+        bl.addEventListener("click", function () { copierLien(r, bl); });
+        tdS.appendChild(bl);
+      }
       if (r.id) {
         var b = document.createElement("button");
         b.type = "button"; b.className = "suppr"; b.textContent = "Supprimer";
@@ -171,6 +182,13 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
       tr.appendChild(tdS);
       tb.appendChild(tr);
     });
+  }
+
+  function copierLien(r, b) {
+    var lien = location.origin + "/?a=" + encodeURIComponent(r.acces);
+    var ok = function () { b.textContent = "Copié !"; setTimeout(function () { b.textContent = "Lien adresse"; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lien).then(ok, function () { window.prompt("Lien personnel de " + r.nom + " :", lien); });
+    else window.prompt("Lien personnel de " + r.nom + " :", lien);
   }
 
   function supprimer(r, b) {
