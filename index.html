@@ -368,11 +368,25 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
   <div class="wrap">
     <span class="eyebrow">Pour prolonger la fête</span>
     <h2>Dormir sur place</h2>
-    <p class="lead">Tu peux rester dormir au domaine : les chambres sont juste à côté de la salle de la fête. Les couchages sont attribués dans l'ordre des réponses : premier arrivé, premier servi. Indique ton choix dans le formulaire de réponse.</p>
+    <p class="lead">Tu peux rester dormir au domaine : les chambres sont juste à côté de la salle de la fête. Les couchages sont attribués dans l'ordre des réponses : premier arrivé, premier servi. Indique ton choix dans le formulaire de réponse. Une chambre déjà occupée te fait envie ? Tu peux demander à la rejoindre ci-dessous : il faudra l'accord de tous ses occupants.</p>
     <p class="places" id="places" aria-live="polite" hidden><span id="placesTxt"></span></p>
     <div class="chambres" id="plan" hidden></div>
     <p class="note" id="aPlacer" hidden></p>
     <p class="legende" id="planLegende" hidden><span><i class="pris"></i>lit pris</span><span><i></i>lit libre</span><span>Chaque chambre : 3 lits superposés (haut et bas)</span></p>
+    <form class="form" id="demandeChambre" novalidate style="margin-top:1.4rem">
+      <h3>Rejoindre une chambre déjà occupée</h3>
+      <p>Choisis une chambre où dorment déjà des invités, même si elle est complète. Ta demande part aux occupants : <strong>ils doivent tous accepter</strong>. Si la chambre est pleine, ta demande passe en liste d'attente et la place est attribuée si des lits se libèrent. Sans réponse de tout le monde sous 7 jours, la demande expire. Pense aussi à répondre au formulaire ci-dessous pour le repas.</p>
+      <div class="champ"><label for="demNom">Ton nom (ou celui de ta famille)</label><input type="text" id="demNom" maxlength="120" autocomplete="name" placeholder="Ex. Famille Martin"></div>
+      <div class="champ"><label for="demEmail">Ton adresse e-mail <small>Obligatoire, pour te répondre.</small></label><input type="email" id="demEmail" maxlength="160" autocomplete="email"></div>
+      <div class="deux">
+        <div class="champ"><label for="demPers">Vous serez combien ?</label><input type="number" id="demPers" min="1" max="6" value="2"></div>
+        <div class="champ"><label for="demChambre">Quelle chambre ?</label><select id="demChambre"></select></div>
+      </div>
+      <div class="champ"><label for="demMsg">Un petit mot pour les occupants ? <small>Facultatif.</small></label><textarea id="demMsg" maxlength="500"></textarea></div>
+      <div class="piege" aria-hidden="true"><label for="demSite">Ne pas remplir</label><input type="text" id="demSite" tabindex="-1" autocomplete="off"></div>
+      <button class="btn" type="submit" id="demEnvoyer" style="width:100%">Envoyer ma demande aux occupants</button>
+      <div id="demMsgRetour" class="msg" hidden role="alert"></div>
+    </form>
     <div class="dormir">
       <div class="opt"><div class="em" aria-hidden="true">🛏️</div><h3>Chambres</h3><p>5 chambres de 6 couchages en lits superposés, chacune avec douche et WC, collées à la salle de la fête. Tu choisis ta chambre, et donc tes voisins, en répondant.</p></div>
       <div class="opt"><div class="em" aria-hidden="true">⛺</div><h3>Tente</h3><p>Viens avec ta tente et plante-la sur place.</p></div>
@@ -778,6 +792,14 @@ var CONFIG = {
       d.appendChild(ul); plan.appendChild(d);
     });
     plan.hidden = false; $("planLegende").hidden = false;
+    var sel = $("demChambre"), avantSel = sel.value; sel.textContent = "";
+    chambres.filter(function (c) { return (c.occupants || []).length; }).forEach(function (c) {
+      var o = document.createElement("option"); o.value = c.id;
+      o.textContent = c.nom + " — " + (c.restants === 0 ? "complète, liste d'attente" : c.restants + (c.restants > 1 ? " places libres" : " place libre")) + " · " + c.occupants.map(function (x) { return x.nom; }).join(", ");
+      sel.appendChild(o);
+    });
+    if (avantSel) sel.value = avantSel;
+    $("demandeChambre").hidden = !sel.options.length;
     var ap = places.aPlacer || [];
     $("aPlacer").hidden = !ap.length;
     $("aPlacer").textContent = ap.length ? "Ont déjà réservé, chambre à choisir : " + ap.map(function (o) { return o.nom + " (" + o.personnes + ")"; }).join(", ") + "." : "";
@@ -861,6 +883,31 @@ var CONFIG = {
   $("encore").addEventListener("click", function () {
     form.reset(); compte = { personnes: 1, enfants: 0 }; majCompteurs();
     $("siPresent").hidden = true; $("siRepas").hidden = false; majChoixChambre(); $("etapeMerci").hidden = true; $("etapeForm").hidden = false; majLiens(); $("nom").focus();
+  });
+
+
+  /* ---------- Demande de chambre déjà occupée ---------- */
+  $("demandeChambre").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var m = $("demMsgRetour"); m.hidden = true;
+    var d = { nom: $("demNom").value.trim(), email: $("demEmail").value.trim(), personnes: parseInt($("demPers").value, 10), chambre: $("demChambre").value, message: $("demMsg").value.trim(), site: $("demSite").value };
+    function demErr(t) { m.className = "msg err"; m.textContent = t; m.hidden = false; }
+    if (!d.nom) { demErr("Indique ton nom (ou celui de ta famille)."); $("demNom").focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { demErr("Indique une adresse e-mail valide : c'est là qu'on te répondra."); $("demEmail").focus(); return; }
+    if (!d.personnes || d.personnes < 1 || d.personnes > 6) { demErr("Indique combien vous serez (1 à 6)."); return; }
+    if (!d.chambre) { demErr("Choisis une chambre."); return; }
+    if (!api) { demErr("L'envoi en ligne n'est pas encore activé : écris à Thomas."); return; }
+    var b = $("demEnvoyer"); b.disabled = true; b.textContent = "Envoi…";
+    fetch(api + "/demande-chambre", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) { demErr((res.j && res.j.error) || "L'envoi n'a pas marché. Réessaie, ou écris à Thomas."); return; }
+        m.className = "msg"; m.hidden = false;
+        m.textContent = "Demande envoyée ! Les occupants de la chambre doivent tous accepter" + (res.j.demande && res.j.demande.liste_attente ? ", et comme elle est complète, tu es en liste d'attente : la place sera attribuée si des lits se libèrent." : ".") + " On te répondra par e-mail. Pense aussi à remplir le formulaire de réponse pour le repas.";
+        $("demandeChambre").reset(); $("demPers").value = 2;
+      })
+      .catch(function () { demErr("Pas de connexion au serveur. Réessaie dans un instant, ou écris à Thomas."); })
+      .finally(function () { b.disabled = false; b.textContent = "Envoyer ma demande aux occupants"; });
   });
 
   /* ---------- Assistant ---------- */

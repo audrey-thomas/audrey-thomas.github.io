@@ -81,6 +81,9 @@ td.act{white-space:nowrap}
       </table>
     </div>
     <p style="color:var(--doux);font-size:.85rem;margin-top:10px">Quand une famille répond plusieurs fois sous le même nom, seule sa dernière réponse compte dans les totaux, le tableau, le CSV et le plan des chambres : les anciennes sont masquées (case « Voir les anciennes réponses »). Pour une réponse de test, ou un doublon sous un autre nom (« Winkel » et « Famille Winkel »), utilise « Supprimer ».</p>
+    <h2 style="font:600 1.7rem/1.1 'Cormorant Garamond',Georgia,serif;color:var(--sauge-f);margin:28px 0 10px">Demandes de chambre</h2>
+    <p style="color:var(--doux);font-size:.9rem;margin:0 0 10px">Un invité peut demander à rejoindre une chambre déjà occupée : <strong>tous les occupants doivent accepter</strong> via leur lien personnel. Envoie chaque lien à l'occupant (bouton e-mail si son adresse est connue, sinon copie le lien pour WhatsApp). Chambre pleine : liste d'attente, attribution automatique si des lits se libèrent. Expiration après 7 jours.</p>
+    <div class="table"><table style="min-width:760px"><thead><tr><th>Reçue le</th><th>Demandeur</th><th>Chambre</th><th>Statut</th><th>Occupants et liens</th><th></th></tr></thead><tbody id="demandes"></tbody></table></div>
     <p style="color:var(--doux);font-size:.85rem;margin-top:6px">Adresses : le site n'affiche l'adresse de l'église et du domaine qu'aux invités qui ont répondu présent (journée ou vin d'honneur). « Lien adresse » copie le lien personnel d'une famille, à lui envoyer si elle a répondu autrement que par le site ou change de téléphone. Ce lien cesse de marcher si la famille répond « non ».</p>
   </div>
 </div>
@@ -91,7 +94,7 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var api = WORKER_URL.replace(/\/$/, "");
-  var cle = "", donnees = [];
+  var cle = "", donnees = [], demandes = [];
   try { cle = sessionStorage.getItem("mariage-admin") || ""; } catch (e) {}
   var lib = { gite: "Chambre", tente: "Tente", "camping-car": "Camping-car", non: "Non", "": "" };
 
@@ -105,7 +108,7 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
       .then(function (res) {
         if (!res.ok) { err(res.j.error || "Erreur."); $("vue").hidden = true; $("login").hidden = false; return; }
         try { sessionStorage.setItem("mariage-admin", cle); } catch (e) {}
-        donnees = res.j.reponses || [];
+        donnees = res.j.reponses || []; demandes = res.j.demandes || [];
         $("login").hidden = true; $("vue").hidden = false;
         afficher();
       })
@@ -113,6 +116,7 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
   }
 
   function afficher() {
+    afficherDemandes();
     var q = $("filtre").value.trim().toLowerCase();
     var actuelles = donnees.filter(function (r) { return !r.remplacee; });
     var nbAnc = donnees.length - actuelles.length;
@@ -182,6 +186,72 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
       tr.appendChild(tdS);
       tb.appendChild(tr);
     });
+  }
+
+  function afficherDemandes() {
+    var tb = $("demandes"); tb.textContent = "";
+    if (!demandes.length) {
+      var tr0 = document.createElement("tr"); var td0 = document.createElement("td");
+      td0.colSpan = 6; td0.className = "vide"; td0.textContent = "Aucune demande de chambre pour l'instant.";
+      tr0.appendChild(td0); tb.appendChild(tr0); return;
+    }
+    var libStatut = { en_attente: "En attente", acceptee: "Acceptée, attribuée", refusee: "Refusée", expiree: "Expirée" };
+    demandes.slice().reverse().forEach(function (d) {
+      var tr = document.createElement("tr");
+      var date = new Date(d.recu_le);
+      var c0 = document.createElement("td"); c0.textContent = isNaN(date) ? "" : date.toLocaleDateString("fr-FR") + " " + date.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      var c1 = document.createElement("td"); c1.textContent = d.nom + " (" + d.personnes + " pers.)" + (d.email ? " · " + d.email : "") + (d.message ? " — « " + d.message + " »" : "");
+      var c2 = document.createElement("td"); c2.textContent = "Ch. " + d.chambre + (d.liste_attente && d.statut === "en_attente" ? " (liste d'attente)" : "");
+      var c3 = document.createElement("td"); var sp = document.createElement("span"); sp.className = "pill " + (d.statut === "acceptee" ? "oui" : d.statut === "en_attente" ? "vin" : "non"); sp.textContent = libStatut[d.statut] || d.statut; c3.appendChild(sp);
+      var c4 = document.createElement("td");
+      (d.occupants || []).forEach(function (o) {
+        var div = document.createElement("div");
+        div.textContent = o.nom + " : " + (o.decision === "accepte" ? "accepté ✓" : o.decision === "refuse" ? "refusé ✗" : "en attente…") + " ";
+        if (d.statut === "en_attente" && o.decision === "en_attente" && o.lien) {
+          var bl = document.createElement("button"); bl.type = "button"; bl.className = "lien"; bl.textContent = "Copier le lien";
+          bl.addEventListener("click", function () {
+            var ok = function () { bl.textContent = "Copié !"; setTimeout(function () { bl.textContent = "Copier le lien"; }, 2000); };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(o.lien).then(ok, function () { window.prompt("Lien pour " + o.nom + " :", o.lien); });
+            else window.prompt("Lien pour " + o.nom + " :", o.lien);
+          });
+          div.appendChild(bl);
+          if (o.email) {
+            var bm = document.createElement("a"); bm.className = "btn ghost"; bm.style.cssText = "min-height:32px;padding:0 12px;font-size:.8rem;text-decoration:none";
+            bm.textContent = "E-mail";
+            bm.href = "mailto:" + encodeURIComponent(o.email) + "?subject=" + encodeURIComponent("Mariage Audrey & Thomas : demande de chambre") + "&body=" + encodeURIComponent("Bonjour,\n\n" + d.nom + " (" + d.personnes + " personne(s)) demande à rejoindre votre chambre au domaine le soir du mariage. Tous les occupants doivent accepter.\n\nPour accepter ou refuser, c'est ici : " + o.lien + "\n\nMerci !\nAudrey & Thomas");
+            div.appendChild(bm);
+          }
+        }
+        c4.appendChild(div);
+      });
+      var c5 = document.createElement("td"); c5.className = "act";
+      if (d.statut === "en_attente") {
+        [["Forcer l'acceptation", "accepter"], ["Refuser", "refuser"]].forEach(function (paire) {
+          var bb = document.createElement("button"); bb.type = "button"; bb.className = "lien"; bb.textContent = paire[0];
+          bb.addEventListener("click", function () { actionDemande(d, paire[1], bb); });
+          c5.appendChild(bb);
+        });
+      }
+      var bs = document.createElement("button"); bs.type = "button"; bs.className = "suppr"; bs.textContent = "Supprimer";
+      bs.addEventListener("click", function () {
+        if (!window.confirm("Supprimer la demande de « " + d.nom + " » ?")) return;
+        fetch(api + "/admin?demande=" + encodeURIComponent(d.id), { method: "DELETE", headers: { Authorization: "Bearer " + cle } })
+          .then(function (r) { if (!r.ok) throw new Error(); demandes = demandes.filter(function (x) { return x.id !== d.id; }); afficherDemandes(); })
+          .catch(function () { err("La suppression n'a pas marché."); });
+      });
+      c5.appendChild(bs);
+      [c0, c1, c2, c3, c4, c5].forEach(function (c) { tr.appendChild(c); });
+      tb.appendChild(tr);
+    });
+  }
+
+  function actionDemande(d, action, b) {
+    if (!window.confirm((action === "accepter" ? "Forcer l'acceptation de tous les occupants pour " : "Refuser la demande de ") + "« " + d.nom + " » ?")) return;
+    b.disabled = true;
+    fetch(api + "/admin/demande?id=" + encodeURIComponent(d.id) + "&action=" + action, { method: "POST", headers: { Authorization: "Bearer " + cle } })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) { if (!res.ok) throw new Error(res.j.error || "Erreur."); charger(); })
+      .catch(function (e) { b.disabled = false; err(e.message || "L'action n'a pas marché."); });
   }
 
   function copierLien(r, b) {
