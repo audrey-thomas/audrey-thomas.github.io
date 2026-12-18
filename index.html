@@ -242,11 +242,11 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
     <a class="mono" href="#accueil">A <em>&amp;</em> T</a>
     <nav class="nav" aria-label="Sections">
       <a href="#programme">Programme</a>
+      <a class="cta" href="#repondre">Je réponds</a>
       <a href="#infos">Infos pratiques</a>
       <a href="#dormir">Dormir</a>
       <a href="#covoiturage">Covoiturage</a>
       <a href="#playlist">Playlist</a>
-      <a class="cta" href="#repondre">Je réponds</a>
     </nav>
   </div>
 </header>
@@ -337,6 +337,111 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
       </li>
     </ol>
     <p class="note">Cérémonie civile en petit comité le lundi 26 avril 2027 ; la grande fête avec tous les invités a lieu le samedi 5 juin 2027. Les horaires marqués « à confirmer » seront précisés par Audrey et Thomas.</p>
+  </div>
+</section>
+
+<section id="repondre">
+  <div class="wrap">
+    <span class="eyebrow" id="eyebrowRepondre">Avant le 31 janvier 2027</span>
+    <h2>Je réponds</h2>
+    <p class="lead">Une seule réponse par famille ou par groupe suffit. Tu peux répondre de nouveau si quelque chose change.</p>
+
+    <form class="form" id="rsvp" novalidate>
+      <div id="etapeForm">
+        <div class="champ">
+          <label for="nom">Ton nom (ou celui de ta famille)</label>
+          <input type="text" id="nom" name="nom" autocomplete="name" maxlength="120" required placeholder="Ex. Famille Martin">
+        </div>
+
+        <fieldset class="champ">
+          <legend>Seras-tu là ?</legend>
+          <div class="choix trois">
+            <label><input type="radio" name="present" value="oui"><span><i aria-hidden="true">🥂</i>Oui, toute la journée<small>avec le dîner et la soirée</small></span></label>
+            <label><input type="radio" name="present" value="vin"><span><i aria-hidden="true">🍾</i>Seulement le vin d'honneur<small>sans le dîner ni la soirée</small></span></label>
+            <label><input type="radio" name="present" value="non"><span><i aria-hidden="true">💌</i>Désolé, je ne peux pas</span></label>
+          </div>
+        </fieldset>
+
+        <div id="siPresent" hidden>
+          <div class="deux">
+            <div class="champ">
+              <label id="lblPers">Vous serez combien en tout ?</label>
+              <div class="compteur" role="group" aria-labelledby="lblPers">
+                <button type="button" data-cpt="personnes" data-d="-1" aria-label="Une personne de moins">−</button>
+                <output id="personnes" aria-live="polite">1</output>
+                <button type="button" data-cpt="personnes" data-d="1" aria-label="Une personne de plus">+</button>
+              </div>
+            </div>
+            <div class="champ">
+              <label id="lblEnf">Dont enfants de moins de 12 ans</label>
+              <div class="compteur" role="group" aria-labelledby="lblEnf">
+                <button type="button" data-cpt="enfants" data-d="-1" aria-label="Un enfant de moins">−</button>
+                <output id="enfants" aria-live="polite">0</output>
+                <button type="button" data-cpt="enfants" data-d="1" aria-label="Un enfant de plus">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="siRepas">
+          <fieldset class="champ">
+            <legend>Tu veux dormir sur place ?</legend>
+            <div class="choix quatre">
+              <label><input type="radio" name="hebergement" value="gite"><span><i aria-hidden="true">🛏️</i>Chambre au domaine<small id="placesForm"></small></span></label>
+              <label><input type="radio" name="hebergement" value="tente"><span><i aria-hidden="true">⛺</i>Tente</span></label>
+              <label><input type="radio" name="hebergement" value="camping-car"><span><i aria-hidden="true">🚐</i>Camping-car</span></label>
+              <label><input type="radio" name="hebergement" value="non" checked><span><i aria-hidden="true">🚗</i>Non merci</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="champ" id="choixChambre" hidden>
+            <legend>Quelle chambre ? <small>Le plan de la partie « Dormir sur place » montre qui y dort déjà. Toute ta famille doit tenir dans la même chambre.</small></legend>
+            <div class="choix cinq" id="listeChambres"></div>
+          </fieldset>
+          </div>
+
+          <div class="champ">
+            <label for="regime">Allergies ou régime particulier <small>Végétarien, halal, sans porc, allergie… Précise pour qui.</small></label>
+            <textarea id="regime" name="regime" maxlength="500"></textarea>
+          </div>
+        </div>
+
+        <div class="champ">
+          <label for="email">Ton adresse e-mail <small>Facultatif, pour t'envoyer les dernières infos.</small></label>
+          <input type="email" id="email" name="email" autocomplete="email" maxlength="160">
+        </div>
+
+        <div class="champ">
+          <label for="message">Un petit mot pour nous ?</label>
+          <textarea id="message" name="message" maxlength="1000"></textarea>
+        </div>
+
+        <div class="piege" aria-hidden="true"><label for="site">Ne pas remplir</label><input type="text" id="site" name="site" tabindex="-1" autocomplete="off"></div>
+
+        <button class="btn" type="submit" id="envoyer" style="width:100%">Envoyer ma réponse</button>
+        <div id="formMsg" class="msg" hidden role="alert"></div>
+
+        <div class="autres">
+          Tu préfères répondre autrement ?
+          <div class="liens">
+            <a class="btn ghost petit" id="parMail" href="#">Par e-mail</a>
+            <a class="btn ghost petit" id="parWa" href="#" target="_blank" rel="noopener">Par WhatsApp</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="etapeMerci" class="merci" hidden>
+        <div class="em" aria-hidden="true">🍏</div>
+        <h3 id="merciTitre">Merci !</h3>
+        <p id="merciTexte"></p>
+        <div class="merci-lieux" id="merciLieux" hidden>
+          <p>L'adresse de l'église et du domaine est maintenant affichée dans le <a href="#programme">programme</a>, avec les itinéraires.</p>
+          <p>Ton lien personnel, pour la retrouver sur un autre téléphone (garde-le pour ta famille) :</p>
+          <div class="lien-perso"><input id="lienPerso" readonly aria-label="Ton lien personnel"><button class="btn ghost petit" type="button" id="copierLien">Copier</button></div>
+          <div class="actions"><button class="btn ghost petit" type="button" id="agenda2">Ajouter à mon agenda (avec l'adresse)</button></div>
+        </div>
+        <button class="btn ghost petit" type="button" id="encore">Envoyer une autre réponse</button>
+      </div>
+    </form>
   </div>
 </section>
 
@@ -495,110 +600,6 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
   </div>
 </section>
 
-<section id="repondre">
-  <div class="wrap">
-    <span class="eyebrow" id="eyebrowRepondre">Avant le 31 janvier 2027</span>
-    <h2>Je réponds</h2>
-    <p class="lead">Une seule réponse par famille ou par groupe suffit. Tu peux répondre de nouveau si quelque chose change.</p>
-
-    <form class="form" id="rsvp" novalidate>
-      <div id="etapeForm">
-        <div class="champ">
-          <label for="nom">Ton nom (ou celui de ta famille)</label>
-          <input type="text" id="nom" name="nom" autocomplete="name" maxlength="120" required placeholder="Ex. Famille Martin">
-        </div>
-
-        <fieldset class="champ">
-          <legend>Seras-tu là ?</legend>
-          <div class="choix trois">
-            <label><input type="radio" name="present" value="oui"><span><i aria-hidden="true">🥂</i>Oui, toute la journée<small>avec le dîner et la soirée</small></span></label>
-            <label><input type="radio" name="present" value="vin"><span><i aria-hidden="true">🍾</i>Seulement le vin d'honneur<small>sans le dîner ni la soirée</small></span></label>
-            <label><input type="radio" name="present" value="non"><span><i aria-hidden="true">💌</i>Désolé, je ne peux pas</span></label>
-          </div>
-        </fieldset>
-
-        <div id="siPresent" hidden>
-          <div class="deux">
-            <div class="champ">
-              <label id="lblPers">Vous serez combien en tout ?</label>
-              <div class="compteur" role="group" aria-labelledby="lblPers">
-                <button type="button" data-cpt="personnes" data-d="-1" aria-label="Une personne de moins">−</button>
-                <output id="personnes" aria-live="polite">1</output>
-                <button type="button" data-cpt="personnes" data-d="1" aria-label="Une personne de plus">+</button>
-              </div>
-            </div>
-            <div class="champ">
-              <label id="lblEnf">Dont enfants de moins de 12 ans</label>
-              <div class="compteur" role="group" aria-labelledby="lblEnf">
-                <button type="button" data-cpt="enfants" data-d="-1" aria-label="Un enfant de moins">−</button>
-                <output id="enfants" aria-live="polite">0</output>
-                <button type="button" data-cpt="enfants" data-d="1" aria-label="Un enfant de plus">+</button>
-              </div>
-            </div>
-          </div>
-
-          <div id="siRepas">
-          <fieldset class="champ">
-            <legend>Tu veux dormir sur place ?</legend>
-            <div class="choix quatre">
-              <label><input type="radio" name="hebergement" value="gite"><span><i aria-hidden="true">🛏️</i>Chambre au domaine<small id="placesForm"></small></span></label>
-              <label><input type="radio" name="hebergement" value="tente"><span><i aria-hidden="true">⛺</i>Tente</span></label>
-              <label><input type="radio" name="hebergement" value="camping-car"><span><i aria-hidden="true">🚐</i>Camping-car</span></label>
-              <label><input type="radio" name="hebergement" value="non" checked><span><i aria-hidden="true">🚗</i>Non merci</span></label>
-            </div>
-          </fieldset>
-
-          <fieldset class="champ" id="choixChambre" hidden>
-            <legend>Quelle chambre ? <small>Le plan de la partie « Dormir sur place » montre qui y dort déjà. Toute ta famille doit tenir dans la même chambre.</small></legend>
-            <div class="choix cinq" id="listeChambres"></div>
-          </fieldset>
-          </div>
-
-          <div class="champ">
-            <label for="regime">Allergies ou régime particulier <small>Végétarien, halal, sans porc, allergie… Précise pour qui.</small></label>
-            <textarea id="regime" name="regime" maxlength="500"></textarea>
-          </div>
-        </div>
-
-        <div class="champ">
-          <label for="email">Ton adresse e-mail <small>Facultatif, pour t'envoyer les dernières infos.</small></label>
-          <input type="email" id="email" name="email" autocomplete="email" maxlength="160">
-        </div>
-
-        <div class="champ">
-          <label for="message">Un petit mot pour nous ?</label>
-          <textarea id="message" name="message" maxlength="1000"></textarea>
-        </div>
-
-        <div class="piege" aria-hidden="true"><label for="site">Ne pas remplir</label><input type="text" id="site" name="site" tabindex="-1" autocomplete="off"></div>
-
-        <button class="btn" type="submit" id="envoyer" style="width:100%">Envoyer ma réponse</button>
-        <div id="formMsg" class="msg" hidden role="alert"></div>
-
-        <div class="autres">
-          Tu préfères répondre autrement ?
-          <div class="liens">
-            <a class="btn ghost petit" id="parMail" href="#">Par e-mail</a>
-            <a class="btn ghost petit" id="parWa" href="#" target="_blank" rel="noopener">Par WhatsApp</a>
-          </div>
-        </div>
-      </div>
-
-      <div id="etapeMerci" class="merci" hidden>
-        <div class="em" aria-hidden="true">🍏</div>
-        <h3 id="merciTitre">Merci !</h3>
-        <p id="merciTexte"></p>
-        <div class="merci-lieux" id="merciLieux" hidden>
-          <p>L'adresse de l'église et du domaine est maintenant affichée dans le <a href="#programme">programme</a>, avec les itinéraires.</p>
-          <p>Ton lien personnel, pour la retrouver sur un autre téléphone (garde-le pour ta famille) :</p>
-          <div class="lien-perso"><input id="lienPerso" readonly aria-label="Ton lien personnel"><button class="btn ghost petit" type="button" id="copierLien">Copier</button></div>
-          <div class="actions"><button class="btn ghost petit" type="button" id="agenda2">Ajouter à mon agenda (avec l'adresse)</button></div>
-        </div>
-        <button class="btn ghost petit" type="button" id="encore">Envoyer une autre réponse</button>
-      </div>
-    </form>
-  </div>
-</section>
 </main>
 
 <footer>
