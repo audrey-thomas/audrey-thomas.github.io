@@ -299,7 +299,7 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
       <a class="btn" href="#repondre">Je réponds à l'invitation</a>
       <button class="btn ghost" type="button" id="agenda">Ajouter à mon agenda</button>
     </div>
-    <p class="rappel">Merci de répondre avant le <strong id="dateLimite">31 janvier 2027</strong>. <span id="joursRestants"></span></p>
+    <p class="rappel">Merci de répondre avant le <strong id="dateLimite">la date limite indiquée ci-dessous</strong>. <span id="joursRestants"></span></p>
     </div>
   </div>
 </section>
@@ -321,18 +321,26 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
       <li>
         <div class="pt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l-1 7a3 3 0 0 1-6 0zM12 13v7M8 21h8"/></svg></div>
         <div>
-          <p class="h">Après la cérémonie</p>
+          <p class="h">Après la cérémonie · horaire à confirmer</p>
           <h3>Vin d'honneur</h3>
           <p id="txtDomaine">Dans un domaine tout près de l'église, à une dizaine de minutes de Lisieux.</p>
           <div class="liens iti" id="itiDomaine" hidden></div>
         </div>
       </li>
       <li>
+        <div class="pt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+        <div>
+          <p class="h">En soirée · horaire à confirmer</p>
+          <h3>Dîner</h3>
+          <p>À table, au même endroit. Menu enfant prévu, régimes particuliers à signaler dans la réponse.</p>
+        </div>
+      </li>
+      <li>
         <div class="pt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v8a3 3 0 0 0 3 3v7M7 3v6M10 3v8a3 3 0 0 1-3 3M17 21V3c-2 1-3 4-3 8h3"/></svg></div>
         <div>
-          <p class="h">En soirée</p>
-          <h3>Dîner et soirée dansante</h3>
-          <p>On continue la fête au même endroit, jusqu'au bout de la nuit.</p>
+          <p class="h">Après le dîner · horaire à confirmer</p>
+          <h3>Soirée dansante</h3>
+          <p>On continue la fête jusqu'au bout de la nuit. Pense à proposer tes chansons dans la playlist du site !</p>
         </div>
       </li>
     </ol>
@@ -342,9 +350,9 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
 
 <section id="repondre">
   <div class="wrap">
-    <span class="eyebrow" id="eyebrowRepondre">Avant le 31 janvier 2027</span>
+    <span class="eyebrow" id="eyebrowRepondre">Réponse attendue</span>
     <h2>Je réponds</h2>
-    <p class="lead">Une seule réponse par famille ou par groupe suffit. Tu peux répondre de nouveau si quelque chose change.</p>
+    <p class="lead">Une seule réponse par famille ou par groupe suffit. Tu peux répondre de nouveau, avec exactement le même nom, si quelque chose change.</p>
 
     <form class="form" id="rsvp" novalidate>
       <div id="etapeForm">
@@ -358,7 +366,7 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
           <div class="choix trois">
             <label><input type="radio" name="present" value="oui"><span><i aria-hidden="true">🥂</i>Oui, toute la journée<small>avec le dîner et la soirée</small></span></label>
             <label><input type="radio" name="present" value="vin"><span><i aria-hidden="true">🍾</i>Seulement le vin d'honneur<small>sans le dîner ni la soirée</small></span></label>
-            <label><input type="radio" name="present" value="non"><span><i aria-hidden="true">💌</i>Désolé, je ne peux pas</span></label>
+            <label><input type="radio" name="present" value="non"><span><i aria-hidden="true">💌</i>Je ne pourrai pas venir</span></label>
           </div>
         </fieldset>
 
@@ -406,7 +414,7 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
         </div>
 
         <div class="champ">
-          <label for="email">Ton adresse e-mail <small>Facultatif, pour t'envoyer les dernières infos.</small></label>
+          <label for="email">Ton adresse e-mail <small>Pour recevoir ta confirmation et les dernières infos. Obligatoire si tu demandes une chambre.</small></label>
           <input type="email" id="email" name="email" autocomplete="email" maxlength="160">
         </div>
 
@@ -490,14 +498,14 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
   <div class="wrap">
     <span class="eyebrow">Pour prolonger la fête</span>
     <h2>Dormir sur place</h2>
-    <p class="lead">Tu peux rester dormir au domaine : les chambres sont juste à côté de la salle de la fête. Les couchages sont attribués dans l'ordre des réponses : premier arrivé, premier servi. Indique ton choix dans le formulaire de réponse. Une chambre déjà occupée te fait envie ? Tu peux demander à la rejoindre ci-dessous : il faudra l'accord de tous ses occupants.</p>
+    <p class="lead">Tu peux rester dormir au domaine : les chambres sont juste à côté de la salle de la fête. Une chambre vide se choisit directement dans le formulaire « Je réponds », premier arrivé, premier servi. Une chambre déjà occupée te fait envie ? Demande à la rejoindre ci-dessous : il faudra l'accord de tous ses occupants.</p>
     <p class="places" id="places" aria-live="polite" hidden><span id="placesTxt"></span></p>
     <div class="chambres" id="plan" hidden></div>
     <p class="note" id="aPlacer" hidden></p>
     <p class="legende" id="planLegende" hidden><span><i class="pris"></i>lit pris</span><span><i></i>lit libre</span><span>Chaque chambre : 3 lits superposés (haut et bas)</span></p>
     <form class="form" id="demandeChambre" novalidate style="margin-top:1.4rem">
       <h3>Rejoindre une chambre déjà occupée</h3>
-      <p>Choisis une chambre où dorment déjà des invités, même si elle est complète. Ta demande part aux occupants : <strong>ils doivent tous accepter</strong>. Si la chambre est pleine, ta demande passe en liste d'attente et la place est attribuée si des lits se libèrent. Sans réponse de tout le monde sous 7 jours, la demande expire. Pense aussi à répondre au formulaire ci-dessous pour le repas.</p>
+      <p>Une chambre vide ? Choisis-la directement dans le formulaire « Je réponds ». Une chambre où dorment déjà des invités ? Fais ta demande ici : chaque occupant reçoit un e-mail et <strong>tous doivent accepter</strong>. Un seul refus clôt la demande ; tu sauras seulement si c'est oui ou non. Si la chambre est pleine, tu passes en liste d'attente. Sans réponse de tous sous 7 jours, la demande s'annule et tu es prévenu par e-mail. Pense aussi à répondre à l'invitation dans « Je réponds », plus haut, pour le repas.</p>
       <div class="champ"><label for="demNom">Ton nom (ou celui de ta famille)</label><input type="text" id="demNom" maxlength="120" autocomplete="name" placeholder="Ex. Famille Martin"></div>
       <div class="champ"><label for="demEmail">Ton adresse e-mail <small>Obligatoire, pour te répondre.</small></label><input type="email" id="demEmail" maxlength="160" autocomplete="email"></div>
       <div class="deux">
@@ -510,7 +518,7 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
       <div id="demMsgRetour" class="msg" hidden role="alert"></div>
     </form>
     <div class="dormir">
-      <div class="opt"><div class="em" aria-hidden="true">🛏️</div><h3>Chambres</h3><p>5 chambres de 6 couchages en lits superposés, chacune avec douche et WC, collées à la salle de la fête. Tu choisis ta chambre, et donc tes voisins, en répondant.</p></div>
+      <div class="opt"><div class="em" aria-hidden="true">🛏️</div><h3>Chambres</h3><p>5 chambres de 6 couchages en lits superposés, chacune avec douche et WC, collées à la salle de la fête. Chambre vide : tu la choisis directement en répondant. Chambre déjà occupée : il faut l'accord de tous ses occupants, via le formulaire ci-dessus.</p></div>
       <div class="opt"><div class="em" aria-hidden="true">⛺</div><h3>Tente</h3><p>Viens avec ta tente et plante-la sur place.</p></div>
       <div class="opt"><div class="em" aria-hidden="true">🚐</div><h3>Camping-car</h3><p>Viens avec ta caravane ou ton camping-car.</p></div>
     </div>
@@ -538,7 +546,7 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
   <div class="wrap">
     <span class="eyebrow">On partage la route</span>
     <h2>Covoiturage</h2>
-    <p class="lead">Tu as une place libre dans ta voiture, ou tu cherches un trajet ? Laisse ton annonce ici : les autres invités pourront te contacter directement.</p>
+    <p class="lead">Tu as une place libre dans ta voiture, ou tu cherches un trajet ? Laisse ton annonce ici : elle sera visible par tous les visiteurs du site, qui pourront te contacter directement.</p>
     <div class="filtres" role="group" aria-label="Filtrer les annonces">
       <button type="button" data-filtre="tout" aria-pressed="true">Toutes</button>
       <button type="button" data-filtre="offre" aria-pressed="false">Places proposées</button>
@@ -558,7 +566,7 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
       </div>
       <div class="deux">
         <div class="champ"><label for="covHeure">Heure de départ envisagée <small>Facultatif.</small></label><input type="text" id="covHeure" maxlength="80" placeholder="Ex. samedi vers 12 h"></div>
-        <div class="champ"><label for="covContact">Ton contact <small>E-mail ou téléphone, visible des autres invités.</small></label><input type="text" id="covContact" maxlength="160" autocomplete="email"></div>
+        <div class="champ"><label for="covContact">Ton contact <small>E-mail ou téléphone, visible par tous les visiteurs du site.</small></label><input type="text" id="covContact" maxlength="160" autocomplete="email"></div>
       </div>
       <div class="champ"><label for="covMsg">Précisions <small>Facultatif : détour possible, bagages, retour le dimanche…</small></label><textarea id="covMsg" maxlength="500"></textarea></div>
       <div class="piege" aria-hidden="true"><label for="covSite">Ne pas remplir</label><input type="text" id="covSite" tabindex="-1" autocomplete="off"></div>
@@ -595,7 +603,7 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
   <div class="wrap centre">
     <span class="eyebrow">Après la fête</span>
     <h2>Photos des invités</h2>
-    <p class="lead" id="albumTexte">Après le mariage, vous pourrez déposer et découvrir ici les photos des invités. Le lien de l'album partagé sera ajouté après le 5 juin 2027.</p>
+    <p class="lead" id="albumTexte">Après le mariage, tu pourras déposer et découvrir ici les photos des invités. Le lien de l'album partagé sera ajouté après le 5 juin 2027.</p>
     <p style="margin-top:1.4rem"><a class="btn" id="albumLien" target="_blank" rel="noopener" href="#" hidden>Ouvrir l'album partagé</a></p>
   </div>
 </section>
@@ -608,7 +616,7 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
     <p>Une question ? <a id="mailPied" href="#">thomas.seitz14@gmail.com</a> · <a id="waPied" href="#" target="_blank" rel="noopener">WhatsApp</a></p>
     <details>
       <summary>Tes données</summary>
-      <p>Les réponses du formulaire servent uniquement à organiser le mariage (nombre d'invités, repas, couchages). Elles ne sont lues que par Audrey et Thomas et seront supprimées après le mariage. Les questions posées à l'assistant sont transmises à Claude (Anthropic, États-Unis) pour obtenir une réponse et ne sont pas conservées par ce site. Pour toute demande, écris à Thomas.</p>
+      <p>Tes réponses servent uniquement à organiser le mariage (invités, repas, couchages). Seuls Audrey et Thomas les voient en entier. En revanche, tous les visiteurs du site voient ton nom sur le plan des chambres si tu y dors, tes annonces de covoiturage avec le contact que tu indiques, et tes chansons retenues pour la playlist. Le site utilise GitHub (hébergement), Cloudflare (données) et Resend (e-mails). Les questions posées à l'assistant sont transmises à Claude (Anthropic, États-Unis) et ne sont pas conservées par ce site. Tout sera supprimé après le mariage. Pour consulter, corriger ou effacer tes données, écris à thomas.seitz14@gmail.com.</p>
     </details>
   </div>
 </footer>
@@ -625,7 +633,7 @@ footer summary{cursor:pointer;font-weight:600;color:var(--encre)}
   </header>
   <div class="fil" id="fil" aria-live="polite"></div>
   <div class="sugg" id="sugg">
-    <button type="button">À quelle heure est l'église ?</button>
+    <button type="button">À quelle heure est la cérémonie ?</button>
     <button type="button">Peut-on dormir sur place ?</button>
     <button type="button">Quelle tenue prévoir ?</button>
     <button type="button">Les enfants sont-ils invités ?</button>
@@ -671,15 +679,19 @@ var CONFIG = {
 
   /* ---------- Adresses (fournies par le relais) ---------- */
   var CLE_ACCES = "mariage-acces";
-  var acces = { jeton: "", lieux: null };
+  var acces = { jeton: "", lieux: null, hebergements: null };
   var textesPublics = {};
   ["heroLieu", "txtEglise", "txtDomaine", "txtAcces"].forEach(function (id) { textesPublics[id] = $(id).textContent; });
+  function memoriserTextesPublics() {
+    ["txtEglise", "txtDomaine"].forEach(function (id) { if ($(id)) textesPublics[id] = $(id).textContent; });
+  }
   function lireJeton() { try { return localStorage.getItem(CLE_ACCES) || ""; } catch (e) { return ""; } }
   function garderJeton(j) {
     try { if (j) localStorage.setItem(CLE_ACCES, j); else localStorage.removeItem(CLE_ACCES); return true; } catch (e) { return false; }
   }
   function lieu(id) { return (acces.lieux || []).filter(function (l) { return l.id === id; })[0]; }
   function itineraire(box, l, titre) {
+    if (!box) return;
     box.textContent = "";
     var t = document.createElement("span"); t.textContent = titre; box.appendChild(t);
     var ll = Number(l.lat) + "," + Number(l.lon);
@@ -693,14 +705,14 @@ var CONFIG = {
     box.hidden = false;
   }
   function deverrouiller(jeton, lieux, hebergements) {
-    acces = { jeton: jeton, lieux: lieux };
+    acces = { jeton: jeton, lieux: lieux, hebergements: hebergements };
     var hb = $("hebListe"); hb.textContent = "";
     (hebergements || []).forEach(function (h) { var d = document.createElement("article"); d.className = "mini"; d.innerHTML = '<p class="meta"></p><h3></h3><p></p><p><a class="btn ghost petit" target="_blank" rel="noopener">Voir l\'hébergement</a></p>'; d.querySelector(".meta").textContent = h.type; d.querySelector("h3").textContent = h.nom; d.querySelectorAll("p")[1].textContent = h.texte; d.querySelector("a").href = h.lien; hb.appendChild(d); });
     var e = lieu("ceremonie"), d = lieu("reception");
     if (!e || !d) return;
     $("heroLieu").textContent = e.commune + " & " + d.commune + " · Pays d'Auge";
-    $("txtEglise").textContent = e.titre + ", " + e.adresse + ".";
-    $("txtDomaine").textContent = "Au " + d.titre + ", " + d.adresse + ", tout près de l'église.";
+    if ($("txtEglise")) $("txtEglise").textContent = e.titre + ", " + e.adresse + ".";
+    if ($("txtDomaine")) $("txtDomaine").textContent = "Au " + d.titre + ", " + d.adresse + ", tout près de l'église.";
     $("txtAcces").textContent = "La réception a lieu au " + d.titre + ", " + d.adresse + ", à une dizaine de minutes de Lisieux.";
     itineraire($("itiEglise"), e, "Itinéraire vers l'église :");
     itineraire($("itiDomaine"), d, "Itinéraire vers le domaine :");
@@ -708,9 +720,9 @@ var CONFIG = {
     $("hebListe").hidden = false; $("hebTourisme").hidden = false; $("hebVerrouille").hidden = true;
   }
   function verrouiller() {
-    acces = { jeton: "", lieux: null }; garderJeton("");
-    Object.keys(textesPublics).forEach(function (id) { $(id).textContent = textesPublics[id]; });
-    ["itiEglise", "itiDomaine", "itiAcces"].forEach(function (id) { $(id).hidden = true; $(id).textContent = ""; });
+    acces = { jeton: "", lieux: null, hebergements: null }; garderJeton("");
+    Object.keys(textesPublics).forEach(function (id) { if ($(id)) $(id).textContent = textesPublics[id]; });
+    ["itiEglise", "itiDomaine", "itiAcces"].forEach(function (id) { if ($(id)) { $(id).hidden = true; $(id).textContent = ""; } });
     $("hebListe").hidden = true; $("hebTourisme").hidden = true; $("hebVerrouille").hidden = false;
   }
   function lienPerso(jeton) { return location.origin + location.pathname + "?a=" + encodeURIComponent(jeton); }
@@ -937,6 +949,7 @@ var CONFIG = {
     if (!d.nom) { erreur("Indique ton nom (ou celui de ta famille)."); $("nom").focus(); return; }
     if (!d.present) { erreur("Dis-nous si tu seras là."); return; }
     if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { erreur("L'adresse e-mail ne semble pas valide."); $("email").focus(); return; }
+    if (d.hebergement === "gite" && !d.email) { erreur("Indique ton adresse e-mail : elle est obligatoire si tu demandes une chambre."); $("email").focus(); return; }
     if (d.hebergement === "gite" && places && places.chambres && !d.chambre) { erreur("Choisis ta chambre."); $("choixChambre").scrollIntoView({ block: "center" }); return; }
     if (!api) { erreur("L'envoi en ligne n'est pas encore activé : utilise les boutons e-mail ou WhatsApp juste en dessous."); return; }
 
@@ -948,12 +961,16 @@ var CONFIG = {
         if (!res.ok) { erreur((res.j && res.j.error) || "L'envoi n'a pas marché. Réessaie, ou réponds par e-mail ou WhatsApp."); if (res.j && res.j.places) { places = res.j.places; majPlaces(); } else if (res.j && typeof res.j.restants === "number") chargerPlaces(); return; }
         if (res.j && res.j.places) { places = res.j.places; majPlaces(); }
         var nbP = d.personnes + (d.personnes > 1 ? " personnes" : " personne");
+        var recap = d.present === "non" ? "" :
+          " Présence : " + (d.present === "oui" ? "toute la journée" : "vin d'honneur seulement") +
+          " · " + nbP + ", dont " + d.enfants + " enfant(s) de moins de 12 ans" +
+          (d.present === "oui" ? " · Couchage : " + (libHeb[d.hebergement] || "aucun") + (d.chambre ? " (" + nomChambre(d.chambre) + ")" : "") : "") +
+          " · Régime, allergies : " + (d.regime || "rien signalé") + ".";
         $("merciTitre").textContent = d.present === "oui" ? "Merci, on a hâte de te voir !" : d.present === "vin" ? "Merci, on a hâte de trinquer avec toi !" : "Merci pour ta réponse";
-        $("merciTexte").textContent = d.present === "oui"
-          ? "Ta réponse est bien enregistrée (" + nbP + "). Rendez-vous le 5 juin 2027 !"
-          : d.present === "vin"
-            ? "Ta réponse est bien enregistrée (" + nbP + ", pour le vin d'honneur). Rendez-vous le 5 juin 2027 !"
-            : "Ta réponse est bien enregistrée. Tu vas nous manquer, on pensera à toi.";
+        $("merciTexte").textContent = d.present === "non"
+          ? "Ta réponse est bien enregistrée. Tu vas nous manquer, on pensera à toi."
+          : "Ta réponse est bien enregistrée." + recap + " Rendez-vous le 5 juin 2027 !" +
+            (d.email ? " Un e-mail de confirmation avec ce récapitulatif t'a été envoyé." : "");
         $("merciLieux").hidden = true;
         if (res.j && res.j.acces && res.j.acces.jeton) {
           garderJeton(res.j.acces.jeton);
@@ -1000,7 +1017,10 @@ var CONFIG = {
       .then(function (res) {
         if (!res.ok) { demErr((res.j && res.j.error) || "L'envoi n'a pas marché. Réessaie, ou écris à Thomas."); return; }
         m.className = "msg"; m.hidden = false;
-        m.textContent = "Demande envoyée ! Les occupants de la chambre doivent tous accepter" + (res.j.demande && res.j.demande.liste_attente ? ", et comme elle est complète, tu es en liste d'attente : la place sera attribuée si des lits se libèrent." : ".") + " On te répondra par e-mail. Pense aussi à remplir le formulaire de réponse pour le repas.";
+        var exp = res.j.demande && res.j.demande.expire_le ? new Date(res.j.demande.expire_le) : null;
+        m.textContent = "Demande envoyée ! Un accusé vient de partir vers ton e-mail. Les occupants de la chambre doivent tous accepter" + (res.j.demande && res.j.demande.liste_attente ? ", et comme elle est complète, tu es en liste d'attente : la place sera attribuée si des lits se libèrent." : ".") +
+          (exp && !isNaN(exp) ? " Sans réponse de tous avant le " + exp.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) + ", la demande s'annule et tu seras prévenu par e-mail." : "") +
+          " Pense aussi à remplir le formulaire « Je réponds », plus haut, pour le repas.";
         $("demandeChambre").reset(); $("demPers").value = 2;
       })
       .catch(function () { demErr("Pas de connexion au serveur. Réessaie dans un instant, ou écris à Thomas."); })
@@ -1028,18 +1048,28 @@ var CONFIG = {
     if (cfg.album_url) { $("albumLien").href = cfg.album_url; $("albumLien").hidden = false; }
     if (cfg.hebergements_note) $("hebNote").textContent = cfg.hebergements_note;
     if (Array.isArray(cfg.programme) && cfg.programme.length) {
-      var ol = $("progListe"), items = ol.querySelectorAll("li");
-      // On garde les 2 premiers blocs (avec itinéraires privés) et on remplace la suite.
-      for (var i = items.length - 1; i >= 2; i--) items[i].remove();
-      if (cfg.programme[0]) { var h0 = items[0].querySelector(".h"); if (h0) h0.textContent = cfg.programme[0].heure; }
-      cfg.programme.slice(2).forEach(function (etape) {
+      // Tous les blocs viennent de la config admin (source unique), y compris
+      // cérémonie et vin d'honneur ; les adresses/itinéraires privés sont
+      // réinjectés ensuite si l'invité a déjà déverrouillé.
+      var icones = [
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v4M10 4h4M6 22V11l6-4 6 4v11M4 22h16M10 22v-5a2 2 0 0 1 4 0v5"/></svg>',
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l-1 7a3 3 0 0 1-6 0zM12 13v7M8 21h8"/></svg>',
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>'
+      ];
+      var ol = $("progListe"); ol.textContent = "";
+      cfg.programme.forEach(function (etape, i) {
         var li = document.createElement("li");
-        li.innerHTML = '<div class="pt"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div><div><p class="h"></p><h3></h3><p></p></div>';
+        li.innerHTML = '<div class="pt">' + icones[Math.min(i, 2)] + '</div><div><p class="h"></p><h3></h3><p></p></div>';
         li.querySelector(".h").textContent = etape.heure;
         li.querySelector("h3").textContent = etape.titre;
-        li.querySelectorAll("p")[1].textContent = etape.texte;
+        var txt = li.querySelectorAll("p")[1];
+        txt.textContent = etape.texte;
+        if (i === 0) { txt.id = "txtEglise"; var iti0 = document.createElement("div"); iti0.className = "liens iti"; iti0.id = "itiEglise"; iti0.hidden = true; li.children[1].appendChild(iti0); }
+        if (i === 1) { txt.id = "txtDomaine"; var iti1 = document.createElement("div"); iti1.className = "liens iti"; iti1.id = "itiDomaine"; iti1.hidden = true; li.children[1].appendChild(iti1); }
         ol.appendChild(li);
       });
+      memoriserTextesPublics();
+      if (acces.lieux) deverrouiller(acces.jeton, acces.lieux, acces.hebergements);
     }
   }
   function dessinerCovoit() {
@@ -1061,7 +1091,7 @@ var CONFIG = {
   }
   function dessinerPlaylist() {
     var box = $("playlistListe"); box.textContent = "";
-    if (!pub.playlist.length) { box.innerHTML = '<p class="note">Aucune chanson proposée pour l\'instant.</p>'; return; }
+    if (!pub.playlist.length) { box.innerHTML = '<p class="note">Aucune chanson sélectionnée pour l\'instant : propose la tienne, Audrey et Thomas feront la sélection.</p>'; return; }
     pub.playlist.slice().reverse().forEach(function (x) {
       var d = document.createElement("article"); d.className = "mini";
       d.innerHTML = '<p class="meta">🎵 Proposée par ' + esc(x.nom) + "</p><h3>" + esc(x.titre) + "</h3>" +
@@ -1115,7 +1145,7 @@ var CONFIG = {
     var d = { nom: $("plNom").value.trim(), titre: $("plTitre").value.trim(), artiste: $("plArtiste").value.trim(), lien: $("plLien").value.trim(), message: $("plMsg").value.trim(), site: $("plSite").value };
     if (!d.nom || !d.titre) d.__erreur = "Indique ton nom et le titre de la chanson.";
     return d;
-  }, "Merci ! Ta chanson est proposée, Audrey et Thomas feront la sélection finale.");
+  }, "Merci ! Ta chanson est proposée : elle apparaîtra ici si Audrey et Thomas la sélectionnent pour le DJ.");
 
   /* ---------- Assistant ---------- */
   var chat = $("chat"), fil = $("fil"), historique = [], occupe = false, nbQuestions = 0;

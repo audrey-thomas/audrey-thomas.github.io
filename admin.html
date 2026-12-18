@@ -85,7 +85,7 @@ td.act{white-space:nowrap}
     </div>
     <p style="color:var(--doux);font-size:.85rem;margin-top:10px">Quand une famille répond plusieurs fois sous le même nom, seule sa dernière réponse compte dans les totaux, le tableau, le CSV et le plan des chambres : les anciennes sont masquées (case « Voir les anciennes réponses »). Pour une réponse de test, ou un doublon sous un autre nom (« Winkel » et « Famille Winkel »), utilise « Supprimer ».</p>
     <h2 style="font:600 1.7rem/1.1 'Cormorant Garamond',Georgia,serif;color:var(--sauge-f);margin:28px 0 10px">Demandes de chambre</h2>
-    <p style="color:var(--doux);font-size:.9rem;margin:0 0 10px">Un invité peut demander à rejoindre une chambre déjà occupée : <strong>tous les occupants doivent accepter</strong> via leur lien personnel. Envoie chaque lien à l'occupant (bouton e-mail si son adresse est connue, sinon copie le lien pour WhatsApp). Chambre pleine : liste d'attente, attribution automatique si des lits se libèrent. Expiration après 7 jours.</p>
+    <p style="color:var(--doux);font-size:.9rem;margin:0 0 10px">Un invité peut demander à rejoindre une chambre déjà occupée : <strong>tous les occupants doivent accepter</strong> via leur lien personnel. Envoie chaque lien à l'occupant (bouton e-mail si son adresse est connue, sinon copie le lien pour WhatsApp). Chambre pleine : liste d'attente, attribution automatique si des lits se libèrent. Le demandeur reçoit un accusé, les occupants un e-mail complet puis une relance à J+4, et l'expiration après 7 jours est notifiée au demandeur. Les occupants sont recalculés à chaque décision : un nouvel occupant est consulté, un partant est retiré. Un occupant sans e-mail reste à relayer manuellement (copier le lien).</p>
     <div class="table"><table style="min-width:760px"><thead><tr><th>Reçue le</th><th>Demandeur</th><th>Chambre</th><th>Statut</th><th>Occupants et liens</th><th></th></tr></thead><tbody id="demandes"></tbody></table></div>
 
     <h2 style="font:600 1.7rem/1.1 'Cormorant Garamond',Georgia,serif;color:var(--sauge-f);margin:28px 0 10px">Covoiturage</h2>
@@ -100,6 +100,7 @@ td.act{white-space:nowrap}
     <h2 style="font:600 1.7rem/1.1 'Cormorant Garamond',Georgia,serif;color:var(--sauge-f);margin:28px 0 10px">Réglages du site</h2>
     <div class="carte-admin">
       <p id="etatEmail" style="color:var(--doux)"></p>
+      <p style="margin:8px 0"><button type="button" class="ghost" id="emailTest">Envoyer un e-mail de test (vers Thomas uniquement)</button> <span id="emailTestRetour" style="font-weight:700"></span></p>
       <label for="cfgDeadline">Date limite de réponse RSVP</label>
       <input id="cfgDeadline" type="date">
       <label for="cfgAlbum">Lien de l'album photos partagé (après le mariage)</label>
@@ -115,7 +116,7 @@ td.act{white-space:nowrap}
 
     <h2 style="font:600 1.7rem/1.1 'Cormorant Garamond',Georgia,serif;color:var(--sauge-f);margin:28px 0 10px">Rappel RSVP par e-mail</h2>
     <div class="carte-admin">
-      <p style="color:var(--doux);margin-top:0">Colle les adresses des invités qui n'ont pas encore répondu (une par ligne ou séparées par des virgules). L'envoi automatique demande une clé Resend ou Brevo dans Cloudflare ; sinon, utilise le bouton e-mail manuel ci-dessous.</p>
+      <p style="color:var(--doux);margin-top:0">Colle les adresses des invités qui n'ont pas encore répondu (une par ligne ou séparées par des virgules). L'envoi automatique est plafonné à 80 e-mails par jour (tous envois confondus) pour rester sous le quota gratuit Resend de 100/jour : au-delà, les rappels sont reportés au lendemain et l'envoi s'arrête au premier échec. Sans clé Resend/Brevo configurée, utilise le bouton e-mail manuel ci-dessous.</p>
       <textarea id="rappelEmails" rows="4" placeholder="prenom.nom@exemple.fr"></textarea>
       <p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" id="rappelEnvoyer">Envoyer le rappel automatique</button>
@@ -135,7 +136,7 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var api = WORKER_URL.replace(/\/$/, "");
-  var cle = "", donnees = [], demandes = [], covoiturage = [], playlist = [], config = {}, notifications = [], emailConfigure = false;
+  var cle = "", donnees = [], demandes = [], covoiturage = [], playlist = [], config = {}, notifications = [], emailConfigure = false, emailEtat = null;
   try { cle = sessionStorage.getItem("mariage-admin") || ""; } catch (e) {}
   var lib = { gite: "Chambre", tente: "Tente", "camping-car": "Camping-car", non: "Non", "": "" };
 
@@ -149,7 +150,7 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
       .then(function (res) {
         if (!res.ok) { err(res.j.error || "Erreur."); $("vue").hidden = true; $("login").hidden = false; return; }
         try { sessionStorage.setItem("mariage-admin", cle); } catch (e) {}
-        donnees = res.j.reponses || []; demandes = res.j.demandes || []; covoiturage = res.j.covoiturage || []; playlist = res.j.playlist || []; config = res.j.config || {}; notifications = res.j.notifications || []; emailConfigure = !!res.j.email_configure;
+        donnees = res.j.reponses || []; demandes = res.j.demandes || []; covoiturage = res.j.covoiturage || []; playlist = res.j.playlist || []; config = res.j.config || {}; notifications = res.j.notifications || []; emailConfigure = !!res.j.email_configure; emailEtat = res.j.email_etat || null;
         $("login").hidden = true; $("vue").hidden = false;
         afficher();
       })
@@ -282,9 +283,19 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
     });
   }
   function afficherConfig() {
-    $("etatEmail").textContent = emailConfigure
-      ? "✅ E-mails automatiques actifs (demandes de chambre, acceptations/refus, confirmation RSVP, rappels)."
-      : "⚠️ E-mails automatiques non configurés : ajoute RESEND_API_KEY (ou BREVO_API_KEY) et EMAIL_FROM dans les secrets/variables du Worker Cloudflare. En attendant, les liens manuels de l'admin fonctionnent.";
+    var ee = emailEtat || {};
+    var dernier = ee.dernier || null;
+    if (ee.etat === "ok") {
+      $("etatEmail").textContent = "✅ E-mails automatiques : dernier envoi réussi le " + dateFr(dernier.recu_le) + " (expéditeur " + (ee.expediteur || "?") + (dernier.id_fournisseur ? ", ID " + dernier.id_fournisseur : "") + ").";
+    } else if (ee.etat === "echec") {
+      $("etatEmail").textContent = "⛔ E-mails automatiques EN ÉCHEC : dernier envoi refusé le " + dateFr(dernier.recu_le) +
+        (dernier.code ? " (code " + dernier.code + ")" : "") + (dernier.erreur ? " : " + dernier.erreur : "") +
+        " Expéditeur configuré : " + (ee.expediteur || "?") + ". Les invités ne reçoivent rien tant que ce n'est pas corrigé (domaine Resend vérifié + EMAIL_FROM) ; en attendant, utilise les liens manuels ci-dessous.";
+    } else if (ee.etat === "inconnu") {
+      $("etatEmail").textContent = "❔ E-mails automatiques configurés (expéditeur " + (ee.expediteur || "?") + ") mais aucun envoi enregistré : utilise le bouton de test ci-dessous pour vérifier avant de compter dessus.";
+    } else {
+      $("etatEmail").textContent = "⚠️ E-mails automatiques non configurés : ajoute RESEND_API_KEY (ou BREVO_API_KEY) et EMAIL_FROM dans les secrets/variables du Worker Cloudflare. En attendant, les liens manuels de l'admin fonctionnent.";
+    }
     if (document.activeElement && document.activeElement.id && document.activeElement.id.indexOf("cfg") === 0) return;
     $("cfgDeadline").value = config.rsvp_deadline || "";
     $("cfgAlbum").value = config.album_url || "";
@@ -295,7 +306,12 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
     if (!notifications.length) { box.textContent = "Aucune notification pour l'instant."; return; }
     notifications.forEach(function (n) {
       var d = document.createElement("div");
-      d.textContent = dateFr(n.recu_le) + " · " + n.dest + " · " + n.sujet + " · " + n.statut;
+      var echec = n.statut !== "envoye";
+      if (echec) d.style.color = "#7a2e22";
+      d.textContent = dateFr(n.recu_le) + " · " + (n.type || "email") + " · " + n.dest + " · " + n.sujet + " · " + n.statut +
+        (n.code ? " · code " + n.code : "") +
+        (n.id_fournisseur ? " · ID " + n.id_fournisseur : "") +
+        (n.erreur ? " · " + n.erreur : "");
       box.appendChild(d);
     });
   }
@@ -338,7 +354,15 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
           if (o.email) {
             var bm = document.createElement("a"); bm.className = "btn ghost"; bm.style.cssText = "min-height:32px;padding:0 12px;font-size:.8rem;text-decoration:none";
             bm.textContent = "E-mail";
-            bm.href = "mailto:" + encodeURIComponent(o.email) + "?subject=" + encodeURIComponent("Mariage Audrey & Thomas : demande de chambre") + "&body=" + encodeURIComponent("Bonjour,\n\n" + d.nom + " (" + d.personnes + " personne(s)) demande à rejoindre votre chambre au domaine le soir du mariage. Tous les occupants doivent accepter.\n\nPour accepter ou refuser, c'est ici : " + o.lien + "\n\nMerci !\nAudrey & Thomas");
+            var limiteDem = d.expire_le ? new Date(d.expire_le).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "";
+            bm.href = "mailto:" + encodeURIComponent(o.email) +
+              "?subject=" + encodeURIComponent(d.nom + " aimerait rejoindre ta chambre (chambre " + d.chambre + ")" + (limiteDem ? " : réponse avant le " + limiteDem : "")) +
+              "&body=" + encodeURIComponent("Bonjour " + o.nom + ",\n\n" + d.nom + " (" + d.personnes + " personne(s)) aimerait dormir dans ta chambre, la chambre " + d.chambre + ", pour le mariage d'Audrey & Thomas." +
+                (d.message ? "\nSon message : « " + d.message + " »" : "") +
+                (d.liste_attente ? "\nLa chambre est complète : si tout le monde accepte, la demande passera en liste d'attente." : "") +
+                "\n\nIl faut l'accord de tous les occupants ; un seul refus clôt la demande." +
+                (limiteDem ? "\nTa réponse avant le " + limiteDem + " : " : "\nTa réponse : ") + o.lien +
+                "\nLe lien ouvre une page où tu confirmes ton choix. Une fois confirmé, il est définitif. Sans réponse de tous à cette date, la demande s'annule.\n\nUne question ? Réponds à cet e-mail, il arrive chez Thomas.\nAudrey & Thomas");
             div.appendChild(bm);
           }
         }
@@ -434,18 +458,34 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
   });
   function majMailtoRappel() {
     var emails = $("rappelEmails").value.split(/[\s,;]+/).filter(Boolean).join(",");
-    var limite = config.rsvp_deadline ? new Date(config.rsvp_deadline + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "le 31 janvier 2027";
+    var limite = config.rsvp_deadline ? new Date(config.rsvp_deadline + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "la date limite indiquée sur le site";
     $("rappelMailto").href = "mailto:" + encodeURIComponent(emails) + "?subject=" + encodeURIComponent("Mariage Audrey & Thomas : petit rappel pour répondre") +
       "&body=" + encodeURIComponent("Bonjour,\n\nPetit rappel amical : pour le mariage d'Audrey et Thomas le samedi 5 juin 2027 près de Lisieux, merci de répondre avant le " + limite + " sur le site : https://audrey-thomas.github.io/#repondre\n\nÀ très vite,\nAudrey & Thomas");
   }
   $("rappelEmails").addEventListener("input", majMailtoRappel);
+  $("emailTest").addEventListener("click", function () {
+    $("emailTestRetour").textContent = "Envoi du test…";
+    fetch(api + "/admin/email-test", { method: "POST", headers: { Authorization: "Bearer " + cle } })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        $("emailTestRetour").textContent = res.ok
+          ? "Test envoyé à " + res.j.dest + " ✓" + (res.j.id ? " (ID " + res.j.id + ")" : "")
+          : (res.j.error || "Échec du test.");
+        charger();
+      }).catch(function () { $("emailTestRetour").textContent = "Échec de connexion."; });
+  });
   $("rappelEnvoyer").addEventListener("click", function () {
+    var nb = $("rappelEmails").value.split(/[\s,;]+/).filter(Boolean).length;
+    if (!nb) { $("rappelRetour").textContent = "Colle au moins une adresse."; return; }
+    if (!window.confirm("Envoyer le rappel automatique à " + nb + " adresse(s) ? Plafond 80 e-mails/jour (quota gratuit), arrêt au premier échec.")) return;
     $("rappelRetour").textContent = "Envoi…";
     fetch(api + "/admin/rappel", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + cle }, body: JSON.stringify({ emails: $("rappelEmails").value }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {
-        $("rappelRetour").textContent = res.ok ? ("Envoyés : " + res.j.envoyes + " / " + res.j.total + " ✓") : (res.j.error || "Échec.");
-        if (res.ok) charger();
+        $("rappelRetour").textContent = res.ok
+          ? ("Envoyés : " + res.j.envoyes + " / " + res.j.total + " ✓" + (res.j.message ? " " + res.j.message : ""))
+          : (res.j.error || "Échec.");
+        charger();
       }).catch(function () { $("rappelRetour").textContent = "Échec de connexion."; });
   });
   if (cle) charger();
