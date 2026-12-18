@@ -42,6 +42,9 @@ tr.ancienne td{color:#9a9585;background:#f3efe6}
 .coche input{flex:none;min-width:0;width:18px;height:18px}
 button.suppr{min-height:32px;padding:0 12px;font-size:.8rem;background:transparent;color:#7a2e22;border-color:#d9b8b0}
 button.suppr:hover{background:#f3e3df}
+textarea{width:100%;font:inherit;font-size:16px;padding:10px 14px;border:1.5px solid #cfc8b8;border-radius:10px;background:#fff}
+label{display:block;font-weight:700;margin:12px 0 6px}
+.carte-admin{background:var(--papier);border:1px solid var(--bord);border-radius:14px;padding:18px;margin:14px 0}
 button.lien{min-height:32px;padding:0 12px;font-size:.8rem;background:transparent;color:var(--sauge-f);margin-right:6px}
 td.act{white-space:nowrap}
 </style>
@@ -84,6 +87,44 @@ td.act{white-space:nowrap}
     <h2 style="font:600 1.7rem/1.1 'Cormorant Garamond',Georgia,serif;color:var(--sauge-f);margin:28px 0 10px">Demandes de chambre</h2>
     <p style="color:var(--doux);font-size:.9rem;margin:0 0 10px">Un invité peut demander à rejoindre une chambre déjà occupée : <strong>tous les occupants doivent accepter</strong> via leur lien personnel. Envoie chaque lien à l'occupant (bouton e-mail si son adresse est connue, sinon copie le lien pour WhatsApp). Chambre pleine : liste d'attente, attribution automatique si des lits se libèrent. Expiration après 7 jours.</p>
     <div class="table"><table style="min-width:760px"><thead><tr><th>Reçue le</th><th>Demandeur</th><th>Chambre</th><th>Statut</th><th>Occupants et liens</th><th></th></tr></thead><tbody id="demandes"></tbody></table></div>
+
+    <h2 style="font:600 1.7rem/1.1 'Cormorant Garamond',Georgia,serif;color:var(--sauge-f);margin:28px 0 10px">Covoiturage</h2>
+    <div class="barre"><button type="button" class="ghost" id="csvCovoit">Télécharger le covoiturage (CSV)</button></div>
+    <div class="table"><table style="min-width:760px"><thead><tr><th>Reçu le</th><th>Type</th><th>Nom</th><th>Ville</th><th>Places</th><th>Trajet</th><th>Contact</th><th>Message</th><th></th></tr></thead><tbody id="covoit"></tbody></table></div>
+
+    <h2 style="font:600 1.7rem/1.1 'Cormorant Garamond',Georgia,serif;color:var(--sauge-f);margin:28px 0 10px">Playlist proposée par les invités</h2>
+    <p style="color:var(--doux);font-size:.9rem;margin:0 0 10px">Sélectionne les titres à transmettre au DJ, refuse les autres, puis exporte le CSV.</p>
+    <div class="barre"><button type="button" class="ghost" id="csvPlaylist">Télécharger la playlist (CSV pour le DJ)</button></div>
+    <div class="table"><table style="min-width:760px"><thead><tr><th>Reçu le</th><th>Proposée par</th><th>Titre</th><th>Artiste</th><th>Lien</th><th>Statut</th><th></th></tr></thead><tbody id="playlist"></tbody></table></div>
+
+    <h2 style="font:600 1.7rem/1.1 'Cormorant Garamond',Georgia,serif;color:var(--sauge-f);margin:28px 0 10px">Réglages du site</h2>
+    <div class="carte-admin">
+      <p id="etatEmail" style="color:var(--doux)"></p>
+      <label for="cfgDeadline">Date limite de réponse RSVP</label>
+      <input id="cfgDeadline" type="date">
+      <label for="cfgAlbum">Lien de l'album photos partagé (après le mariage)</label>
+      <input id="cfgAlbum" type="url" placeholder="https://…">
+      <label for="cfgAlbumTexte">Texte de la section photos</label>
+      <textarea id="cfgAlbumTexte" rows="2"></textarea>
+      <label for="cfgHebNote">Note hébergements alternatifs</label>
+      <textarea id="cfgHebNote" rows="2"></textarea>
+      <label for="cfgProgramme">Programme (une étape par ligne : heure | titre | texte)</label>
+      <textarea id="cfgProgramme" rows="6"></textarea>
+      <p style="margin-top:14px"><button type="button" id="cfgSauver">Enregistrer les réglages</button> <span id="cfgRetour" style="font-weight:700"></span></p>
+    </div>
+
+    <h2 style="font:600 1.7rem/1.1 'Cormorant Garamond',Georgia,serif;color:var(--sauge-f);margin:28px 0 10px">Rappel RSVP par e-mail</h2>
+    <div class="carte-admin">
+      <p style="color:var(--doux);margin-top:0">Colle les adresses des invités qui n'ont pas encore répondu (une par ligne ou séparées par des virgules). L'envoi automatique demande une clé Resend ou Brevo dans Cloudflare ; sinon, utilise le bouton e-mail manuel ci-dessous.</p>
+      <textarea id="rappelEmails" rows="4" placeholder="prenom.nom@exemple.fr"></textarea>
+      <p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="rappelEnvoyer">Envoyer le rappel automatique</button>
+        <a class="btn ghost" id="rappelMailto" href="#" style="text-decoration:none">Ouvrir un e-mail manuel</a>
+        <span id="rappelRetour" style="font-weight:700"></span>
+      </p>
+      <h3 style="margin:18px 0 6px">Dernières notifications</h3>
+      <div id="notifs" style="color:var(--doux);font-size:.9rem">—</div>
+    </div>
     <p style="color:var(--doux);font-size:.85rem;margin-top:6px">Adresses : le site n'affiche l'adresse de l'église et du domaine qu'aux invités qui ont répondu présent (journée ou vin d'honneur). « Lien adresse » copie le lien personnel d'une famille, à lui envoyer si elle a répondu autrement que par le site ou change de téléphone. Ce lien cesse de marcher si la famille répond « non ».</p>
   </div>
 </div>
@@ -94,7 +135,7 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var api = WORKER_URL.replace(/\/$/, "");
-  var cle = "", donnees = [], demandes = [];
+  var cle = "", donnees = [], demandes = [], covoiturage = [], playlist = [], config = {}, notifications = [], emailConfigure = false;
   try { cle = sessionStorage.getItem("mariage-admin") || ""; } catch (e) {}
   var lib = { gite: "Chambre", tente: "Tente", "camping-car": "Camping-car", non: "Non", "": "" };
 
@@ -108,7 +149,7 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
       .then(function (res) {
         if (!res.ok) { err(res.j.error || "Erreur."); $("vue").hidden = true; $("login").hidden = false; return; }
         try { sessionStorage.setItem("mariage-admin", cle); } catch (e) {}
-        donnees = res.j.reponses || []; demandes = res.j.demandes || [];
+        donnees = res.j.reponses || []; demandes = res.j.demandes || []; covoiturage = res.j.covoiturage || []; playlist = res.j.playlist || []; config = res.j.config || {}; notifications = res.j.notifications || []; emailConfigure = !!res.j.email_configure;
         $("login").hidden = true; $("vue").hidden = false;
         afficher();
       })
@@ -116,7 +157,7 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
   }
 
   function afficher() {
-    afficherDemandes();
+    afficherDemandes(); afficherCovoit(); afficherPlaylist(); afficherConfig();
     var q = $("filtre").value.trim().toLowerCase();
     var actuelles = donnees.filter(function (r) { return !r.remplacee; });
     var nbAnc = donnees.length - actuelles.length;
@@ -186,6 +227,85 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
       tr.appendChild(tdS);
       tb.appendChild(tr);
     });
+  }
+
+
+  function dateFr(v) { var d = new Date(v); return isNaN(d) ? "" : d.toLocaleDateString("fr-FR") + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); }
+  function ligneVide(tb, cols, texte) { var tr = document.createElement("tr"); var td = document.createElement("td"); td.colSpan = cols; td.className = "vide"; td.textContent = texte; tr.appendChild(td); tb.appendChild(tr); }
+  function actionAdmin(type, id, action) {
+    return fetch(api + "/admin/action?type=" + type + "&id=" + encodeURIComponent(id) + "&action=" + action, { method: "POST", headers: { Authorization: "Bearer " + cle } })
+      .then(function (r) { if (!r.ok) throw new Error(); });
+  }
+  function afficherCovoit() {
+    var tb = $("covoit"); tb.textContent = "";
+    if (!covoiturage.length) { ligneVide(tb, 9, "Aucune annonce de covoiturage pour l'instant."); return; }
+    covoiturage.slice().reverse().forEach(function (c) {
+      var tr = document.createElement("tr");
+      [dateFr(c.recu_le), c.type === "offre" ? "Propose" : "Cherche", c.nom, c.ville, c.places, c.trajet + (c.heure ? " · " + c.heure : ""), c.contact, c.message || ""].forEach(function (v) {
+        var td = document.createElement("td"); td.textContent = v == null ? "" : String(v); tr.appendChild(td);
+      });
+      var tdA = document.createElement("td"); tdA.className = "act";
+      var b = document.createElement("button"); b.type = "button"; b.className = "suppr"; b.textContent = "Supprimer";
+      b.addEventListener("click", function () {
+        if (!window.confirm("Supprimer l'annonce de « " + c.nom + " » ?")) return;
+        actionAdmin("covoit", c.id, "supprimer").then(function () { covoiturage = covoiturage.filter(function (x) { return x.id !== c.id; }); afficherCovoit(); }).catch(function () { err("La suppression n'a pas marché."); });
+      });
+      tdA.appendChild(b); tr.appendChild(tdA); tb.appendChild(tr);
+    });
+  }
+  function afficherPlaylist() {
+    var tb = $("playlist"); tb.textContent = "";
+    if (!playlist.length) { ligneVide(tb, 7, "Aucune chanson proposée pour l'instant."); return; }
+    var libSt = { en_attente: "En attente", selectionnee: "Sélectionnée", refusee: "Refusée" };
+    playlist.slice().reverse().forEach(function (x) {
+      var tr = document.createElement("tr");
+      [dateFr(x.recu_le), x.nom, x.titre, x.artiste || ""].forEach(function (v) { var td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+      var tdL = document.createElement("td");
+      if (x.lien) { var a = document.createElement("a"); a.href = x.lien; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Écouter"; tdL.appendChild(a); }
+      tr.appendChild(tdL);
+      var tdS = document.createElement("td"); var sp = document.createElement("span");
+      sp.className = "pill " + (x.statut === "selectionnee" ? "oui" : x.statut === "refusee" ? "non" : "vin");
+      sp.textContent = libSt[x.statut] || x.statut || "En attente"; tdS.appendChild(sp); tr.appendChild(tdS);
+      var tdA = document.createElement("td"); tdA.className = "act";
+      [["Sélectionner", "selectionner"], ["Refuser", "refuser"], ["Supprimer", "supprimer"]].forEach(function (paire) {
+        var b = document.createElement("button"); b.type = "button"; b.className = paire[1] === "supprimer" ? "suppr" : "lien"; b.textContent = paire[0];
+        b.addEventListener("click", function () {
+          actionAdmin("playlist", x.id, paire[1]).then(function () {
+            if (paire[1] === "supprimer") playlist = playlist.filter(function (y) { return y.id !== x.id; });
+            else x.statut = paire[1] === "selectionner" ? "selectionnee" : "refusee";
+            afficherPlaylist();
+          }).catch(function () { err("L'action n'a pas marché."); });
+        });
+        tdA.appendChild(b);
+      });
+      tr.appendChild(tdA); tb.appendChild(tr);
+    });
+  }
+  function afficherConfig() {
+    $("etatEmail").textContent = emailConfigure
+      ? "✅ E-mails automatiques actifs (demandes de chambre, acceptations/refus, confirmation RSVP, rappels)."
+      : "⚠️ E-mails automatiques non configurés : ajoute RESEND_API_KEY (ou BREVO_API_KEY) et EMAIL_FROM dans les secrets/variables du Worker Cloudflare. En attendant, les liens manuels de l'admin fonctionnent.";
+    if (document.activeElement && document.activeElement.id && document.activeElement.id.indexOf("cfg") === 0) return;
+    $("cfgDeadline").value = config.rsvp_deadline || "";
+    $("cfgAlbum").value = config.album_url || "";
+    $("cfgAlbumTexte").value = config.album_texte || "";
+    $("cfgHebNote").value = config.hebergements_note || "";
+    $("cfgProgramme").value = (config.programme || []).map(function (e) { return [e.heure, e.titre, e.texte].join(" | "); }).join("\n");
+    var box = $("notifs"); box.textContent = "";
+    if (!notifications.length) { box.textContent = "Aucune notification pour l'instant."; return; }
+    notifications.forEach(function (n) {
+      var d = document.createElement("div");
+      d.textContent = dateFr(n.recu_le) + " · " + n.dest + " · " + n.sujet + " · " + n.statut;
+      box.appendChild(d);
+    });
+  }
+  function telecharger(format, nom) {
+    fetch(api + "/admin?format=" + format, { headers: { Authorization: "Bearer " + cle } })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.blob(); })
+      .then(function (b) {
+        var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = nom;
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      }).catch(function () { err("Le téléchargement n'a pas marché."); });
   }
 
   function afficherDemandes() {
@@ -294,6 +414,39 @@ var WORKER_URL = "https://mariage-audrey-thomas.thomas-seitz14.workers.dev"; // 
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
       })
       .catch(function () { err("Le téléchargement n'a pas marché."); });
+  });
+
+  $("csvCovoit").addEventListener("click", function () { telecharger("covoit-csv", "covoiturage-mariage.csv"); });
+  $("csvPlaylist").addEventListener("click", function () { telecharger("playlist-csv", "playlist-mariage.csv"); });
+  $("cfgSauver").addEventListener("click", function () {
+    var programme = $("cfgProgramme").value.split("\n").map(function (l) {
+      var parts = l.split("|").map(function (x) { return x.trim(); });
+      return { heure: parts[0] || "", titre: parts[1] || "", texte: parts.slice(2).join(" | ") };
+    }).filter(function (e) { return e.titre; });
+    fetch(api + "/admin/config", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + cle },
+      body: JSON.stringify({ rsvp_deadline: $("cfgDeadline").value, album_url: $("cfgAlbum").value.trim(), album_texte: $("cfgAlbumTexte").value, hebergements_note: $("cfgHebNote").value, programme: programme }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.j.error || "Erreur.");
+        config = res.j.config; $("cfgRetour").textContent = "Enregistré ✓";
+        setTimeout(function () { $("cfgRetour").textContent = ""; }, 3000);
+      }).catch(function (e) { $("cfgRetour").textContent = e.message || "Échec."; });
+  });
+  function majMailtoRappel() {
+    var emails = $("rappelEmails").value.split(/[\s,;]+/).filter(Boolean).join(",");
+    var limite = config.rsvp_deadline ? new Date(config.rsvp_deadline + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "le 31 janvier 2027";
+    $("rappelMailto").href = "mailto:" + encodeURIComponent(emails) + "?subject=" + encodeURIComponent("Mariage Audrey & Thomas : petit rappel pour répondre") +
+      "&body=" + encodeURIComponent("Bonjour,\n\nPetit rappel amical : pour le mariage d'Audrey et Thomas le samedi 5 juin 2027 près de Lisieux, merci de répondre avant le " + limite + " sur le site : https://audrey-thomas.github.io/#repondre\n\nÀ très vite,\nAudrey & Thomas");
+  }
+  $("rappelEmails").addEventListener("input", majMailtoRappel);
+  $("rappelEnvoyer").addEventListener("click", function () {
+    $("rappelRetour").textContent = "Envoi…";
+    fetch(api + "/admin/rappel", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + cle }, body: JSON.stringify({ emails: $("rappelEmails").value }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        $("rappelRetour").textContent = res.ok ? ("Envoyés : " + res.j.envoyes + " / " + res.j.total + " ✓") : (res.j.error || "Échec.");
+        if (res.ok) charger();
+      }).catch(function () { $("rappelRetour").textContent = "Échec de connexion."; });
   });
   if (cle) charger();
 })();
