@@ -913,16 +913,22 @@ var CONFIG = {
     $("aPlacer").hidden = !ap.length;
     $("aPlacer").textContent = ap.length ? "Ont déjà réservé, chambre à choisir : " + ap.map(function (o) { return o.nom + " (" + o.personnes + ")"; }).join(", ") + "." : "";
   }
+  function cleNomFront(s) {
+    return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
   function dessinerChoix(chambres) {
     var box = $("listeChambres"), avant = valeur("chambre"); box.textContent = "";
+    var monNom = cleNomFront($("nom") ? $("nom").value : "");
     chambres.forEach(function (c) {
+      var occupants = c.occupants || [];
+      var dejaOccupant = !!monNom && occupants.some(function (o) { return cleNomFront(o.nom) === monNom; });
       var lab = document.createElement("label");
       var inp = document.createElement("input"); inp.type = "radio"; inp.name = "chambre"; inp.value = c.id;
-      inp.disabled = compte.personnes > c.restants;
+      inp.disabled = compte.personnes > c.restants || (occupants.length > 0 && !dejaOccupant);
       if (avant === c.id && !inp.disabled) inp.checked = true;
       var sp = document.createElement("span"); sp.textContent = c.nom;
       var sm = document.createElement("small");
-      sm.textContent = c.restants === 0 ? "complète" : c.restants + (c.restants > 1 ? " places" : " place") + ((c.occupants || []).length ? " · " + c.occupants.map(function (o) { return o.nom; }).join(", ") : "");
+      sm.textContent = c.restants === 0 ? "complète" : c.restants + (c.restants > 1 ? " places" : " place") + (occupants.length ? " · " + occupants.map(function (o) { return o.nom; }).join(", ") + (dejaOccupant ? "" : " · déjà occupée : demande à faire plus bas") : "");
       sp.appendChild(sm); lab.appendChild(inp); lab.appendChild(sp); box.appendChild(lab);
     });
     majChoixChambre();
@@ -938,6 +944,7 @@ var CONFIG = {
       .catch(function () {});
   }
   chargerPlaces();
+  if ($("nom")) $("nom").addEventListener("input", function () { if (places && places.chambres) dessinerChoix(places.chambres); });
   form.querySelectorAll("[data-cpt]").forEach(function (b) { b.addEventListener("click", majPlaces); });
 
   function erreur(t) { var m = $("formMsg"); m.className = "msg err"; m.textContent = t; m.hidden = false; }
